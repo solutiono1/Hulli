@@ -79,6 +79,10 @@ Open `localhost:3000`, sign in with email, and Base Sepolia testnet USDC from [C
 - Proof of delivery for the bank-payout leg, which needs live cash-out first. The on-chain leg already works.
 - Anything beyond NGN/KES/UGX/TZS.
 
+## Credits
+
+Built solo for Zura Hack: Beta Edition, with [Claude Code](https://claude.com/claude-code) as a coding assistant throughout. Everything else is open-source or public API: Next.js, React, Tailwind CSS, Privy, wagmi, viem, Base, and Paycrest.
+
 ## Repo layout
 
 ```

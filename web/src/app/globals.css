@@ -15,6 +15,9 @@
   --color-card-border: #f0e4cc;
   --color-hairline: #efe6d6;
   --color-chrome: #f5f0e6;
+  /* The signed-in app sits on near-white, not the landing page cream:
+     a product screen reads as clean, a marketing page reads as warm. */
+  --color-app-surface: #fbfaf8;
   --color-signal-green: #1e9e63;
   --color-signal-green-bg: #e6f6ee;
   --color-signal-red: #d9534f;
@@ -35,6 +38,7 @@
   --color-card-border: var(--color-card-border);
   --color-hairline: var(--color-hairline);
   --color-chrome: var(--color-chrome);
+  --color-app-surface: var(--color-app-surface);
   --color-signal-green: var(--color-signal-green);
   --color-signal-green-bg: var(--color-signal-green-bg);
   --color-signal-red: var(--color-signal-red);

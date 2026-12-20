@@ -199,7 +199,7 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
     demoEmail ?? user?.email?.address ?? user?.google?.email ?? null;
 
   return (
-    <div className="flex flex-1 bg-background">
+    <div className="flex flex-1 bg-app-surface">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-hairline bg-white lg:flex">
         <div className="px-6 py-6">
           <Link href="/" className="font-serif text-[22px] text-ink">
@@ -270,7 +270,7 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
         </header>
 
         <main className="flex-1 px-6 py-8 sm:px-10">
-          <div className="mx-auto max-w-5xl">{children}</div>
+          <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

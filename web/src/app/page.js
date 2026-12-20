@@ -234,27 +234,32 @@ export default function Home() {
         </div>
 
         {/* A real screenshot of the running app (scripts/shoot-preview.mjs
-            captures the /preview route). Kept crisp and simply clipped at the
-            bottom, the way the reference does it: fading the whole lower half
-            washed the UI out against the sky. */}
-        <div className="relative z-10 mx-auto mt-14 w-full max-w-[1000px] px-6">
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-6 top-12 bottom-0 rounded-[40px] bg-black/40 blur-3xl"
+            captures the /preview route). A plain white window, no device
+            bezel, wide and short, with the last of it smoked out into the
+            page: that is what the reference does, and a dark laptop frame
+            around a cream screen was nothing like it. */}
+        <div className="relative z-10 mx-auto mt-16 w-full max-w-[1180px] px-6">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-12 top-16 bottom-0 rounded-[48px] bg-[#8a6a3f]/25 blur-3xl"
+          />
+          <div
+            className="relative overflow-hidden rounded-t-[18px] bg-white shadow-[0_30px_80px_-20px_rgba(60,40,15,0.45)] ring-1 ring-black/5"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, black 82%, rgba(0,0,0,0.45) 93%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 82%, rgba(0,0,0,0.45) 93%, transparent 100%)",
+            }}
+          >
+            <Image
+              src="/images/app-preview.png"
+              alt="The Hulli dashboard: balance, growth on the balance, and the wallet it was paid into"
+              width={3200}
+              height={1680}
+              priority
+              className="block w-full"
             />
-            <div className="relative h-[300px] overflow-hidden rounded-t-[14px] bg-[#1D1D1F] p-2 pb-0 shadow-[0_40px_90px_rgba(0,0,0,0.45)] sm:h-[400px] sm:rounded-t-[18px] sm:p-2.5 sm:pb-0">
-              <div className="h-full overflow-hidden rounded-t-[8px] bg-white">
-                <Image
-                  src="/images/app-preview.png"
-                  alt="The Hulli dashboard: balance, growth on the balance, and the wallet it was paid into"
-                  width={2560}
-                  height={1520}
-                  priority
-                  className="block w-full"
-                />
-              </div>
-            </div>
           </div>
         </div>
       </section>

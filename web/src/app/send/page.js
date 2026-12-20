@@ -8,6 +8,7 @@ import { isAddress, parseUnits } from "viem";
 import { ERC20_ABI } from "@/lib/erc20";
 import { USDC_ADDRESS, USDC_DECIMALS } from "@/lib/tokens";
 import { Pill } from "@/components/landing/ui";
+import AppShell from "@/components/AppShell";
 
 export default function Send() {
   const { ready, authenticated, login } = usePrivy();
@@ -75,9 +76,9 @@ export default function Send() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center bg-background px-6 py-16">
-      <div className="w-full max-w-md">
-        <h1 className="font-serif text-2xl text-ink">Send USDC</h1>
+    <AppShell>
+      <div className="max-w-md">
+        <h1 className="font-serif text-3xl text-ink">Send USDC</h1>
         <p className="mt-2 text-sm text-body">
           A real transfer on {chain?.name ?? "this network"}. You&apos;ll get
           a proof-of-delivery link once it confirms.
@@ -122,6 +123,6 @@ export default function Send() {
           </Pill>
         </form>
       </div>
-    </div>
+    </AppShell>
   );
 }

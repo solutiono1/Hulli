@@ -9,6 +9,7 @@ import { ERC20_ABI } from "@/lib/erc20";
 import { TESTNET_FAUCET_URL, USDC_ADDRESS, USDC_DECIMALS } from "@/lib/tokens";
 import { DEMO_ACCRUE_BPS, VAULT_ABI, VAULT_ADDRESS } from "@/lib/vault";
 import { Pill } from "@/components/landing/ui";
+import AppShell from "@/components/AppShell";
 
 function shortAddress(address) {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -138,7 +139,7 @@ function GrowthPanel({ address, chain, usdcAddress }) {
 
   if (!vaultAddress) {
     return (
-      <div className="mt-5 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)] opacity-70">
+      <div className="h-full rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)] opacity-70">
         <p className="text-[15px] font-semibold text-ink">
           Growth on this balance
         </p>
@@ -152,7 +153,7 @@ function GrowthPanel({ address, chain, usdcAddress }) {
   const hasReserve = Boolean(reserveAvailable && reserveAvailable > 0n);
 
   return (
-    <div className="mt-5 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+    <div className="flex h-full flex-col rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
       <div className="flex items-center justify-between">
         <p className="text-[15px] font-semibold text-ink">
           Growth on this balance
@@ -222,7 +223,7 @@ function GrowthPanel({ address, chain, usdcAddress }) {
 }
 
 export default function Dashboard() {
-  const { ready, authenticated, login, logout } = usePrivy();
+  const { ready, authenticated, login } = usePrivy();
   const { address, chain, isConnected } = useAccount();
   const usdcAddress = chain ? USDC_ADDRESS[chain.id] : undefined;
 
@@ -276,55 +277,55 @@ export default function Dashboard() {
       : undefined;
 
   return (
-    <div className="flex flex-1 flex-col items-center bg-background px-6 py-16">
-      <div className="w-full max-w-xl">
-        <div className="flex items-center justify-between">
-          <h1 className="font-serif text-2xl text-ink">Your balance</h1>
-          <button
-            onClick={logout}
-            className="text-[13px] text-muted hover:text-ink"
-          >
-            Sign out
-          </button>
-        </div>
+    <AppShell>
+      <div>
+        <h1 className="font-serif text-3xl text-ink">Your balance</h1>
+        <p className="mt-1 text-sm text-muted">
+          Everything you hold, read live from the chain.
+        </p>
+      </div>
 
-        <div className="mt-6 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
-          {!isConnected ? (
-            <p className="text-sm text-muted">
-              Setting up your wallet, one moment...
-            </p>
-          ) : (
-            <>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-kicker">
-                {chain?.name ?? "Unknown network"}
-              </p>
-              <p className="mt-4 text-[48px] font-semibold leading-none text-ink">
-                {balanceLoading && balance === undefined
-                  ? "..."
-                  : (balance ?? "0.00")}
-                <span className="ml-2 text-[20px] font-medium text-muted">
-                  USDC
-                </span>
-              </p>
-              <p className="mt-2 text-xs text-muted">
-                Read live from Base Sepolia. Not a cached or stored number.
-              </p>
-
-              <div className="mt-6 flex items-center justify-between rounded-xl bg-chrome px-4 py-3">
-                <span className="font-mono text-[13px] text-body">
-                  {address ? shortAddress(address) : ""}
-                </span>
-                {address ? <CopyButton value={address} /> : null}
+      <div className="mt-6 rounded-[20px] border border-card-border bg-white p-8 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+        {!isConnected ? (
+          <p className="text-sm text-muted">
+            Setting up your wallet, one moment...
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-start justify-between gap-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-kicker">
+                  {chain?.name ?? "Unknown network"}
+                </p>
+                <p className="mt-4 text-[48px] font-semibold leading-none text-ink">
+                  {balanceLoading && balance === undefined
+                    ? "..."
+                    : (balance ?? "0.00")}
+                  <span className="ml-2 text-[20px] font-medium text-muted">
+                    USDC
+                  </span>
+                </p>
+                <p className="mt-2 text-xs text-muted">
+                  Read live from Base Sepolia. Not a cached or stored number.
+                </p>
               </div>
-
-              <Link href="/send" className="mt-4 inline-flex">
+              <Link href="/send">
                 <Pill variant="dark">Send &amp; get proof of delivery</Pill>
               </Link>
-            </>
-          )}
-        </div>
+            </div>
 
-        <div className="mt-5 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+            <div className="mt-6 flex items-center justify-between rounded-xl bg-chrome px-4 py-3">
+              <span className="font-mono text-[13px] text-body">
+                {address ? shortAddress(address) : ""}
+              </span>
+              {address ? <CopyButton value={address} /> : null}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
           <p className="text-[15px] font-semibold text-ink">
             Fund this wallet
           </p>
@@ -345,6 +346,6 @@ export default function Dashboard() {
 
         <GrowthPanel address={address} chain={chain} usdcAddress={usdcAddress} />
       </div>
-    </div>
+    </AppShell>
   );
 }

@@ -57,10 +57,10 @@ const NAV_GROUPS = [
   {
     title: "Developer",
     items: [
-      { label: "API keys", icon: KeyRound, live: false },
+      { label: "API keys", href: "/api-keys", icon: KeyRound, live: true },
       { label: "Webhooks", icon: Webhook, live: false },
       { label: "SDK & MCP server", icon: Code2, live: false },
-      { label: "Docs", icon: BookOpen, live: false },
+      { label: "Docs", href: "/docs", icon: BookOpen, live: true },
     ],
   },
 ];

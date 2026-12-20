@@ -36,9 +36,14 @@ const NAV_GROUPS = [
       { label: "Overview", href: "/dashboard", icon: LayoutGrid, live: true },
       { label: "Send", href: "/send", icon: ArrowUpRight, live: true },
       { label: "Receive", icon: ArrowDownLeft, live: false },
-      { label: "Cash out", icon: Banknote, live: false },
-      { label: "Proof of delivery", icon: ShieldCheck, live: false },
-      { label: "Growth", icon: Sprout, live: false },
+      { label: "Cash out", href: "/cash-out", icon: Banknote, live: true },
+      {
+        label: "Proof of delivery",
+        href: "/proof",
+        icon: ShieldCheck,
+        live: true,
+      },
+      { label: "Growth", href: "/growth", icon: Sprout, live: true },
     ],
   },
   {

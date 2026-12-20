@@ -28,7 +28,7 @@ const chrome = spawn(
     "--disable-gpu",
     "--hide-scrollbars",
     "--force-device-scale-factor=2",
-    "--window-size=1440,900",
+    "--window-size=1280,760",
     "--user-data-dir=" + process.env.TEMP + "/hulli-shot-profile",
     "about:blank",
   ],

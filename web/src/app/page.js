@@ -234,31 +234,24 @@ export default function Home() {
         </div>
 
         {/* A real screenshot of the running app (scripts/shoot-preview.mjs
-            captures the /preview route), shown in a laptop and smoked out at
-            the bottom so the UI runs off the edge of the sky. */}
-        <div className="relative z-10 mx-auto mt-14 w-full max-w-[1120px] px-6">
-          <div
-            className="relative"
-            style={{
-              maskImage:
-                "linear-gradient(to bottom, black 62%, rgba(0,0,0,0.35) 85%, transparent 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, black 62%, rgba(0,0,0,0.35) 85%, transparent 100%)",
-            }}
-          >
+            captures the /preview route). Kept crisp and simply clipped at the
+            bottom, the way the reference does it: fading the whole lower half
+            washed the UI out against the sky. */}
+        <div className="relative z-10 mx-auto mt-14 w-full max-w-[1000px] px-6">
+          <div className="relative">
             <div
               aria-hidden="true"
-              className="absolute inset-x-10 top-10 bottom-0 rounded-[40px] bg-black/35 blur-3xl"
+              className="absolute inset-x-6 top-12 bottom-0 rounded-[40px] bg-black/40 blur-3xl"
             />
-            <div className="relative rounded-t-[20px] bg-gradient-to-b from-[#3A3A3C] to-[#1D1D1F] p-2.5 pb-0 shadow-[0_40px_90px_rgba(0,0,0,0.45)] sm:rounded-t-[24px] sm:p-3 sm:pb-0">
-              <div className="overflow-hidden rounded-t-[12px] bg-white">
+            <div className="relative h-[300px] overflow-hidden rounded-t-[14px] bg-[#1D1D1F] p-2 pb-0 shadow-[0_40px_90px_rgba(0,0,0,0.45)] sm:h-[400px] sm:rounded-t-[18px] sm:p-2.5 sm:pb-0">
+              <div className="h-full overflow-hidden rounded-t-[8px] bg-white">
                 <Image
                   src="/images/app-preview.png"
                   alt="The Hulli dashboard: balance, growth on the balance, and the wallet it was paid into"
-                  width={2880}
-                  height={1800}
+                  width={2560}
+                  height={1520}
                   priority
-                  className="block h-auto w-full"
+                  className="block w-full"
                 />
               </div>
             </div>
@@ -274,10 +267,6 @@ export default function Home() {
         <div className="mx-auto max-w-[1200px]">
           <Wordmarks />
         </div>
-        <p className="mx-auto mt-8 max-w-[620px] text-center text-xs text-muted">
-          Product preview above uses illustrative figures, not live balances.
-          Corridors are confirmed against Paycrest&apos;s active list.
-        </p>
       </section>
 
       {/* 4. Feature card: growth */}
@@ -286,19 +275,19 @@ export default function Home() {
           <div className="relative min-h-[360px] p-6 lg:p-8">
             <div className="relative h-full w-full overflow-hidden rounded-[20px]">
               <Image
-                src="/images/portrait-franklin.png"
+                src="/images/portrait-hamilton.png"
                 alt="Painted portrait in the style of money engraving"
-                width={720}
-                height={900}
+                width={832}
+                height={1040}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="absolute right-10 top-10 h-28 w-24 overflow-hidden rounded-xl border-2 border-white shadow-[0_8px_20px_rgba(0,0,0,0.2)]">
               <Image
-                src="/images/portrait-generic-statesman.png"
+                src="/images/portrait-washington.png"
                 alt="Second painted portrait, inset"
-                width={200}
-                height={260}
+                width={832}
+                height={1040}
                 className="h-full w-full object-cover"
               />
             </div>

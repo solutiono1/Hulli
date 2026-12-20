@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #e8e3da; font-family: Inter, sans-serif; display: flex; gap: 32px; padding: 40px; flex-wrap: wrap; }
+  .card {
+    width: 320px; height: 568px; border-radius: 20px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    box-shadow: 0 12px 32px rgba(18,15,12,0.25);
+  }
+  .grad-warm { background: linear-gradient(135deg, #F4A896 0%, #2F6D8C 100%); }
+  .grad-moody { background: linear-gradient(135deg, #6B4C7A 0%, #1A1420 100%); }
+  .mark { width: 120px; height: 120px; }
+  .wordmark { font-family: 'Fraunces', serif; font-weight: 500; font-size: 36px; color: #fff; margin-top: 28px; letter-spacing: -0.01em; }
+  .square {
+    width: 320px; height: 320px; border-radius: 48px; background: #120F0C;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .square .mark { width: 160px; height: 160px; }
+  .light {
+    width: 320px; height: 140px; border-radius: 20px; background: #FAF6F1;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .light .mark-dark { width: 56px; height: 56px; }
+  .light .wordmark-dark { font-family: 'Fraunces', serif; font-weight: 500; font-size: 32px; color: #120F0C; letter-spacing: -0.005em; }
+</style>
+</head>
+<body>
+
+<div class="card grad-warm">
+  <svg class="mark" viewBox="0 0 100 100" fill="none">
+    <path d="M50.00,44.00 L50.91,43.63 L51.92,43.41 L53.00,43.35 L54.14,43.47 L55.30,43.79 L56.45,44.31 L57.55,45.04 L58.57,45.97 L59.46,47.09 L60.21,48.38 L60.77,49.83 L61.11,51.40 L61.22,53.07 L61.07,54.79 L60.66,56.53 L59.97,58.24 L59.00,59.89 L57.76,61.41 L56.26,62.78 L54.53,63.95 L52.60,64.88 L50.49,65.53 L48.25,65.87 L45.92,65.88 L43.56,65.55 L41.21,64.86 L38.93,63.81 L36.78,62.41 L34.81,60.68 L33.07,58.63 L31.61,56.29 L30.49,53.72 L29.72,50.96 L29.36,48.05 L29.42,45.06 L29.92,42.05 L30.86,39.08 L32.25,36.23 L34.06,33.55 L36.29,31.12 L38.88,29.00 L41.80,27.23 L45.00,25.88 L48.43,24.98 L52.00,24.58 L55.66,24.69 L59.32,25.34 L62.91,26.51 L66.35,28.22 L69.56,30.44 L72.47,33.13 L75.00,36.25 L77.10,39.76 L78.69,43.59 L79.74,47.66 L80.21,51.90 L80.06,56.23 L79.29,60.55 L77.90,64.77 L75.89,68.81"
+      stroke="white" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <div class="wordmark">Hulli</div>
+</div>
+
+<div class="card grad-moody">
+  <svg class="mark" viewBox="0 0 100 100" fill="none">
+    <path d="M50.00,44.00 L50.91,43.63 L51.92,43.41 L53.00,43.35 L54.14,43.47 L55.30,43.79 L56.45,44.31 L57.55,45.04 L58.57,45.97 L59.46,47.09 L60.21,48.38 L60.77,49.83 L61.11,51.40 L61.22,53.07 L61.07,54.79 L60.66,56.53 L59.97,58.24 L59.00,59.89 L57.76,61.41 L56.26,62.78 L54.53,63.95 L52.60,64.88 L50.49,65.53 L48.25,65.87 L45.92,65.88 L43.56,65.55 L41.21,64.86 L38.93,63.81 L36.78,62.41 L34.81,60.68 L33.07,58.63 L31.61,56.29 L30.49,53.72 L29.72,50.96 L29.36,48.05 L29.42,45.06 L29.92,42.05 L30.86,39.08 L32.25,36.23 L34.06,33.55 L36.29,31.12 L38.88,29.00 L41.80,27.23 L45.00,25.88 L48.43,24.98 L52.00,24.58 L55.66,24.69 L59.32,25.34 L62.91,26.51 L66.35,28.22 L69.56,30.44 L72.47,33.13 L75.00,36.25 L77.10,39.76 L78.69,43.59 L79.74,47.66 L80.21,51.90 L80.06,56.23 L79.29,60.55 L77.90,64.77 L75.89,68.81"
+      stroke="white" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <div class="wordmark">Hulli</div>
+</div>
+
+<div class="square">
+  <svg class="mark" viewBox="0 0 100 100" fill="none">
+    <path d="M50.00,44.00 L50.91,43.63 L51.92,43.41 L53.00,43.35 L54.14,43.47 L55.30,43.79 L56.45,44.31 L57.55,45.04 L58.57,45.97 L59.46,47.09 L60.21,48.38 L60.77,49.83 L61.11,51.40 L61.22,53.07 L61.07,54.79 L60.66,56.53 L59.97,58.24 L59.00,59.89 L57.76,61.41 L56.26,62.78 L54.53,63.95 L52.60,64.88 L50.49,65.53 L48.25,65.87 L45.92,65.88 L43.56,65.55 L41.21,64.86 L38.93,63.81 L36.78,62.41 L34.81,60.68 L33.07,58.63 L31.61,56.29 L30.49,53.72 L29.72,50.96 L29.36,48.05 L29.42,45.06 L29.92,42.05 L30.86,39.08 L32.25,36.23 L34.06,33.55 L36.29,31.12 L38.88,29.00 L41.80,27.23 L45.00,25.88 L48.43,24.98 L52.00,24.58 L55.66,24.69 L59.32,25.34 L62.91,26.51 L66.35,28.22 L69.56,30.44 L72.47,33.13 L75.00,36.25 L77.10,39.76 L78.69,43.59 L79.74,47.66 L80.21,51.90 L80.06,56.23 L79.29,60.55 L77.90,64.77 L75.89,68.81"
+      stroke="white" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+</div>
+
+<div class="light">
+  <svg class="mark-dark" viewBox="0 0 100 100" fill="none">
+    <path d="M50.00,44.00 L50.91,43.63 L51.92,43.41 L53.00,43.35 L54.14,43.47 L55.30,43.79 L56.45,44.31 L57.55,45.04 L58.57,45.97 L59.46,47.09 L60.21,48.38 L60.77,49.83 L61.11,51.40 L61.22,53.07 L61.07,54.79 L60.66,56.53 L59.97,58.24 L59.00,59.89 L57.76,61.41 L56.26,62.78 L54.53,63.95 L52.60,64.88 L50.49,65.53 L48.25,65.87 L45.92,65.88 L43.56,65.55 L41.21,64.86 L38.93,63.81 L36.78,62.41 L34.81,60.68 L33.07,58.63 L31.61,56.29 L30.49,53.72 L29.72,50.96 L29.36,48.05 L29.42,45.06 L29.92,42.05 L30.86,39.08 L32.25,36.23 L34.06,33.55 L36.29,31.12 L38.88,29.00 L41.80,27.23 L45.00,25.88 L48.43,24.98 L52.00,24.58 L55.66,24.69 L59.32,25.34 L62.91,26.51 L66.35,28.22 L69.56,30.44 L72.47,33.13 L75.00,36.25 L77.10,39.76 L78.69,43.59 L79.74,47.66 L80.21,51.90 L80.06,56.23 L79.29,60.55 L77.90,64.77 L75.89,68.81"
+      stroke="#120F0C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <div class="wordmark-dark">Hulli</div>
+</div>
+
+</body>
+</html>

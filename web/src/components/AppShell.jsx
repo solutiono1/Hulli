@@ -78,6 +78,32 @@ function shortAddress(address) {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
+/* The mark: a single open spiral, standing for "huli" (Hawaiian for
+   turn/convert) rather than a letterform. See docs/brand/hulli-mark.svg
+   for the standalone asset this is drawn from. */
+function HulliMark({ className }) {
+  return (
+    <svg viewBox="0 0 100 100" fill="none" className={className}>
+      <path
+        d="M50.00,44.00 L50.91,43.63 L51.92,43.41 L53.00,43.35 L54.14,43.47 L55.30,43.79 L56.45,44.31 L57.55,45.04 L58.57,45.97 L59.46,47.09 L60.21,48.38 L60.77,49.83 L61.11,51.40 L61.22,53.07 L61.07,54.79 L60.66,56.53 L59.97,58.24 L59.00,59.89 L57.76,61.41 L56.26,62.78 L54.53,63.95 L52.60,64.88 L50.49,65.53 L48.25,65.87 L45.92,65.88 L43.56,65.55 L41.21,64.86 L38.93,63.81 L36.78,62.41 L34.81,60.68 L33.07,58.63 L31.61,56.29 L30.49,53.72 L29.72,50.96 L29.36,48.05 L29.42,45.06 L29.92,42.05 L30.86,39.08 L32.25,36.23 L34.06,33.55 L36.29,31.12 L38.88,29.00 L41.80,27.23 L45.00,25.88 L48.43,24.98 L52.00,24.58 L55.66,24.69 L59.32,25.34 L62.91,26.51 L66.35,28.22 L69.56,30.44 L72.47,33.13 L75.00,36.25 L77.10,39.76 L78.69,43.59 L79.74,47.66 L80.21,51.90 L80.06,56.23 L79.29,60.55 L77.90,64.77 L75.89,68.81"
+        stroke="currentColor"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function HulliWordmark({ className, markClassName }) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
+      <HulliMark className={markClassName ?? "h-5 w-5 text-ink"} />
+      Hulli
+    </span>
+  );
+}
+
 /* Reading the clock during render is an unstable value for the prerender,
    so this sits behind its own Suspense boundary and resolves on the client,
    which is what Next.js 16 asks for. */
@@ -262,12 +288,8 @@ function MobileNav({ open, onClose, pathname, address, logout }) {
       />
       <aside className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-[0_0_40px_rgba(0,0,0,0.15)]">
         <div className="flex items-center justify-between px-6 py-6">
-          <Link
-            href="/"
-            onClick={onClose}
-            className="font-serif text-[22px] text-ink"
-          >
-            Hulli
+          <Link href="/" onClick={onClose}>
+            <HulliWordmark className="font-serif text-[22px] text-ink" />
           </Link>
           <button
             onClick={onClose}
@@ -308,8 +330,8 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
     <div className="flex flex-1 bg-app-surface">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-hairline bg-white lg:flex">
         <div className="px-6 py-6">
-          <Link href="/" className="font-serif text-[22px] text-ink">
-            Hulli
+          <Link href="/">
+            <HulliWordmark className="font-serif text-[22px] text-ink" />
           </Link>
         </div>
         <SidebarContent
@@ -336,8 +358,11 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
           >
             <Menu className="h-5 w-5" strokeWidth={1.75} />
           </button>
-          <Link href="/" className="font-serif text-xl text-ink lg:hidden">
-            Hulli
+          <Link href="/" className="lg:hidden">
+            <HulliWordmark
+              className="font-serif text-xl text-ink"
+              markClassName="h-[18px] w-[18px] text-ink"
+            />
           </Link>
           <p className="hidden shrink-0 text-[15px] text-ink sm:block">
             <Suspense fallback={<span className="opacity-0">Welcome</span>}>

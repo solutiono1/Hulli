@@ -91,36 +91,6 @@ export function PlainEyebrow({ children }) {
   );
 }
 
-export function SegmentedTabs({ tabs, value, onChange, tone = "tint" }) {
-  const container = tone === "tint" ? "bg-primary-tint/90" : "bg-primary";
-  return (
-    <div
-      role="tablist"
-      className={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5 ${container}`}
-    >
-      {tabs.map((tab) => {
-        const active = tab.id === value;
-        return (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChange(tab.id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-[15px] transition-colors ${
-              active
-                ? "bg-white font-semibold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
-                : "font-normal text-ink/70 hover:text-ink"
-            }`}
-          >
-            {tab.icon ? <span aria-hidden="true">{tab.icon}</span> : null}
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 export function SectionHeading({ eyebrow, lines, children }) {
   return (
     <div className="flex flex-col items-center gap-6 text-center">

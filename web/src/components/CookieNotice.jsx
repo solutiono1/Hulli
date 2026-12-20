@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const STORAGE_KEY = "hulli-cookie-notice-seen";
 
@@ -19,6 +20,7 @@ function getServerSnapshot() {
 }
 
 export default function CookieNotice() {
+  const pathname = usePathname();
   const visible = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function dismiss() {
@@ -26,7 +28,9 @@ export default function CookieNotice() {
     window.dispatchEvent(new Event("hulli-cookie-notice-dismissed"));
   }
 
-  if (!visible) return null;
+  // /preview exists to be screenshotted for the landing page; a consent
+  // banner has no business in that shot.
+  if (!visible || pathname === "/preview") return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-4">

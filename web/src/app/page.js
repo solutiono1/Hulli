@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { usePrivy } from "@privy-io/react-auth";
-import AppPreview, { PREVIEW_TABS } from "@/components/landing/AppPreview";
 import BrowserMockup from "@/components/landing/BrowserMockup";
 import {
   AmberEyebrow,
   ArrowRight,
   Pill,
   PlainEyebrow,
-  RuledEyebrow,
   SectionHeading,
-  SegmentedTabs,
 } from "@/components/landing/ui";
 
 const WORDMARKS = [
@@ -131,18 +128,35 @@ function NavLink({ href, children }) {
 }
 
 function Wordmarks({ tone = "cream" }) {
+  const tint = tone === "cream" ? "text-ink/55" : "text-ink/70";
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-      {WORDMARKS.map((name) => (
-        <span
-          key={name}
-          className={`text-[17px] font-semibold tracking-tight ${
-            tone === "cream" ? "text-ink/55" : "text-ink/70"
-          }`}
-        >
-          {name}
-        </span>
-      ))}
+    <div
+      className="group relative overflow-hidden"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+      }}
+    >
+      <div className="flex w-max animate-marquee items-center gap-x-10 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            aria-hidden={copy === 1}
+            className="flex shrink-0 items-center gap-x-10 pr-10"
+          >
+            {WORDMARKS.map((name) => (
+              <span
+                key={name}
+                className={`whitespace-nowrap text-[17px] font-semibold tracking-tight ${tint}`}
+              >
+                {name}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -150,7 +164,6 @@ function Wordmarks({ tone = "cream" }) {
 export default function Home() {
   const { ready, authenticated, user, login } = usePrivy();
   const router = useRouter();
-  const [tab, setTab] = useState("balance");
   const address = user?.wallet?.address;
   const signedInLabel = address
     ? `${address.slice(0, 6)}...${address.slice(-4)}`
@@ -201,7 +214,6 @@ export default function Home() {
         </nav>
 
         <div className="relative z-10 mx-auto flex w-full max-w-[760px] flex-col items-center gap-7 px-6 pt-14 text-center">
-          <RuledEyebrow>Stablecoin in, local currency out</RuledEyebrow>
           <h1 className="font-serif text-[44px] font-normal leading-[1.02] tracking-tight text-white sm:text-[76px]">
             <span className="block">Turn stablecoin into</span>
             <span className="block">spendable money</span>
@@ -219,19 +231,36 @@ export default function Home() {
               {authenticated ? "You are signed in" : "Get started"}
             </Pill>
           </div>
-          <SegmentedTabs
-            tabs={PREVIEW_TABS}
-            value={tab}
-            onChange={setTab}
-            tone="tint"
-          />
         </div>
 
-        {/* Product card, clipped at the bottom so the UI runs off the edge */}
-        <div className="relative z-10 mx-auto mt-12 w-full max-w-[1100px] px-6">
-          <div className="h-[380px] overflow-hidden rounded-t-2xl border border-black/5 bg-white shadow-[0_30px_60px_rgba(0,0,0,0.25)] sm:h-[430px]">
-            <div className="overflow-hidden">
-              <AppPreview tab={tab} />
+        {/* A real screenshot of the running app (scripts/shoot-preview.mjs
+            captures the /preview route), shown in a laptop and smoked out at
+            the bottom so the UI runs off the edge of the sky. */}
+        <div className="relative z-10 mx-auto mt-14 w-full max-w-[1120px] px-6">
+          <div
+            className="relative"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, black 62%, rgba(0,0,0,0.35) 85%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 62%, rgba(0,0,0,0.35) 85%, transparent 100%)",
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-10 top-10 bottom-0 rounded-[40px] bg-black/35 blur-3xl"
+            />
+            <div className="relative rounded-t-[20px] bg-gradient-to-b from-[#3A3A3C] to-[#1D1D1F] p-2.5 pb-0 shadow-[0_40px_90px_rgba(0,0,0,0.45)] sm:rounded-t-[24px] sm:p-3 sm:pb-0">
+              <div className="overflow-hidden rounded-t-[12px] bg-white">
+                <Image
+                  src="/images/app-preview.png"
+                  alt="The Hulli dashboard: balance, growth on the balance, and the wallet it was paid into"
+                  width={2880}
+                  height={1800}
+                  priority
+                  className="block h-auto w-full"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -302,12 +331,6 @@ export default function Home() {
       {/* 5. Cash-out and proof, with the browser mockup */}
       <section id="cashout" className="scroll-mt-10 px-6 py-24">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-8">
-          <SegmentedTabs
-            tabs={PREVIEW_TABS}
-            value={tab}
-            onChange={setTab}
-            tone="solid"
-          />
           <SectionHeading
             lines={["Cash out without", "the bank freeze"]}
           >
@@ -506,9 +529,7 @@ export default function Home() {
           </div>
 
           <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-            <span>
-              Hulli 2026. Nothing here claims to be finished until it is.
-            </span>
+            <span>Hulli 2026.</span>
             <a
               href={REPO}
               target="_blank"

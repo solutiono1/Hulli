@@ -48,3 +48,18 @@ body {
   color: var(--color-foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* One copy of the list is rendered twice, so -50% lands exactly where the
+   loop started and the scroll has no visible seam. */
+@keyframes hulli-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: hulli-marquee 32s linear infinite;
+}

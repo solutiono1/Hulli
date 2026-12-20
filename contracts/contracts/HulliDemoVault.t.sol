@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.28;
 
-// NOT YET RUN: `hardhat test` needs the native @nomicfoundation/edr binary,
-// which Windows Application Control blocks on this machine (unsigned native
-// module). Deployment and compilation use solc-js + viem instead (see
-// scripts/compile.cjs, scripts/deploy.cjs), which are pure JS/WASM and avoid
-// the blocked binary. This file documents intended behavior; real
-// verification is a live smoke test against the deployed Base Sepolia
-// contract (see internal/BUILDPLAN.md). Run this suite for real once on a
-// machine without that restriction, before trusting it as a safety net.
+// `hardhat test` needs the native @nomicfoundation/edr binary, which Windows
+// Application Control blocks on this development machine (unsigned native
+// module). Rather than weaken that policy, this suite is run inside WSL
+// (Ubuntu), where the Linux build of that binary isn't subject to the
+// Windows host's policy at all. All 5 tests pass there as of 2026-12-20 (see
+// internal/BUILDPLAN.md). Deployment still uses solc-js + viem directly (see
+// scripts/compile.cjs, scripts/deploy.cjs) rather than the Hardhat CLI.
 import { Test } from "forge-std/Test.sol";
 import { HulliDemoVault } from "./HulliDemoVault.sol";
 

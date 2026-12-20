@@ -1,57 +1,30 @@
-# Sample Hardhat 3 Project (`node:test` and `viem`)
+# Hulli contracts
 
-This project showcases a Hardhat 3 project using the native Node.js test runner (`node:test`) and the `viem` library for Ethereum interactions.
+`HulliDemoVault.sol` is a testnet-only demo contract, not a real yield source. See the NatSpec comment at the top of the file before touching it.
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+## Running the tests
 
-## Project Overview
-
-This example project includes:
-
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using [`node:test`](https://nodejs.org/api/test.html), the new Node.js native test runner, and [`viem`](https://viem.sh/).
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
-
-## Usage
-
-### Running Tests
-
-To run all the tests in the project, execute the following command:
+`hardhat test` needs the native `@nomicfoundation/edr` binary. On a Windows machine with Application Control policies, that binary may be blocked (it is on the machine this project was built on, confirmed by loading it directly in Node rather than guessed). Rather than weaken that policy:
 
 ```shell
+# From WSL (Ubuntu), where the Linux build of the binary isn't subject to the
+# Windows host's policy:
+nvm use 22   # or your own Node 22+
+npm install
 npx hardhat test
 ```
 
-You can also selectively run the Solidity or `node:test` tests:
+On Linux or macOS directly, just `npm install && npx hardhat test`.
+
+## Compiling and deploying
+
+Hardhat's own compile/deploy tasks also load the EDR binary, so this project uses a separate path that doesn't touch it at all:
 
 ```shell
-npx hardhat test solidity
-npx hardhat test nodejs
+node scripts/compile.cjs   # compiles with solc-js (pure JS/WASM)
+node scripts/deploy.cjs    # deploys with viem directly
 ```
 
-### Make a deployment to Sepolia
+`scripts/deploy.cjs` reads `BASE_SEPOLIA_RPC_URL` and `DEPLOYER_PRIVATE_KEY` from `.env` (copy `.env.example`). The deployer should be a throwaway wallet funded with a small amount of Base Sepolia testnet ETH, never a personal wallet.
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
-
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
-
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
-
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+Current deployment: see `build/deployment.json`.

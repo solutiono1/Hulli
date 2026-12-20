@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
@@ -28,7 +29,11 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
-        <CookieNotice />
+        {/* CookieNotice reads the pathname, which is runtime-only data, so it
+            needs its own Suspense boundary or every route fails to prerender. */}
+        <Suspense fallback={null}>
+          <CookieNotice />
+        </Suspense>
       </body>
     </html>
   );

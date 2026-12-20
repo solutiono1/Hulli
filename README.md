@@ -34,7 +34,7 @@ This is a hackathon build on Base Sepolia testnet. Being direct about what's act
 | Balance, corridors, wallet address | Live, read directly from the chain — nothing is hardcoded. |
 | Growth / yield | Live on testnet, but it's a demo contract (`HulliDemoVault.sol`), not real yield. Deposit, redeem, and a `demoAccrue` function that only raises the exchange rate up to USDC it's actually holding — it can't show a number it can't pay out. The real thing (sUSDS/sDAI) only exists on mainnet. |
 | Cash out (Paycrest) | Not live. Paycrest only issues production API access after business verification, which has no sandbox to build against in the meantime. The screen says exactly this instead of faking a payout that didn't happen. |
-| Proof of delivery | UI built, not wired to a real delivery event yet — there's no live cash-out to attach a receipt to. |
+| Proof of delivery | Live for the on-chain leg: every Send opens a receipt read back from the chain (sender, recipient, amount, block, time) with a block-explorer link anyone can check. The optional "what was this for" note is stored on the device only for now, and there is no bank-payout event to attach yet because cash-out is not live. |
 | Send | Live — real on-chain USDC transfer on Base Sepolia. |
 
 Nothing in the product shows a number it can't back up. Where a feature isn't live, the screen says so plainly instead of a dead button or a faked state.
@@ -76,7 +76,7 @@ Open `localhost:3000`, sign in with email, and Base Sepolia testnet USDC from [C
 
 - Real yield (sUSDS/sDAI) — the testnet vault proves the mechanism, not the real asset.
 - Paycrest cash-out — pending their business verification.
-- A real, earned proof-of-delivery event — currently only has somewhere to display one.
+- Proof of delivery for the bank-payout leg, which needs live cash-out first. The on-chain leg already works.
 - Anything beyond NGN/KES/UGX/TZS.
 
 ## Repo layout

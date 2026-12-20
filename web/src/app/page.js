@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { usePrivy } from "@privy-io/react-auth";
 import AppPreview, { PREVIEW_TABS } from "@/components/landing/AppPreview";
@@ -140,12 +141,17 @@ function Wordmarks({ tone = "cream" }) {
 }
 
 export default function Home() {
-  const { ready, authenticated, user, login, logout } = usePrivy();
+  const { ready, authenticated, user, login } = usePrivy();
+  const router = useRouter();
   const [tab, setTab] = useState("balance");
   const address = user?.wallet?.address;
   const signedInLabel = address
     ? `${address.slice(0, 6)}...${address.slice(-4)}`
     : "Signed in";
+
+  useEffect(() => {
+    if (ready && authenticated) router.push("/dashboard");
+  }, [ready, authenticated, router]);
 
   return (
     <div className="flex flex-1 flex-col bg-background font-sans">
@@ -180,7 +186,7 @@ export default function Home() {
               variant="light"
               withChevron
               disabled={!ready}
-              onClick={authenticated ? logout : login}
+              onClick={authenticated ? () => router.push("/dashboard") : login}
             >
               {authenticated ? signedInLabel : "Get started"}
             </Pill>

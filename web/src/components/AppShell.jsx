@@ -17,6 +17,7 @@ import {
   KeyRound,
   LayoutGrid,
   LogOut,
+  Menu,
   Search,
   Settings,
   ShieldCheck,
@@ -24,6 +25,7 @@ import {
   Users,
   Wallet,
   Webhook,
+  X,
 } from "lucide-react";
 
 /* `live: false` items are real parts of the plan that are not built yet.
@@ -187,6 +189,105 @@ function AccountMenu({ email, address, logout }) {
   );
 }
 
+/* The nav list is shared by the permanent desktop sidebar and the mobile
+   drawer below, so the two never drift out of sync. */
+function SidebarContent({ pathname, address, logout, onNavigate }) {
+  return (
+    <>
+      <div className="flex-1 overflow-y-auto px-3 pb-4">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title} className="mb-5">
+            <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
+              {group.title}
+            </p>
+            <div className="flex flex-col gap-0.5" onClick={onNavigate}>
+              {group.items.map((item) => (
+                <NavRow
+                  key={item.label}
+                  item={item}
+                  active={pathname === item.href}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-hairline p-3">
+        <div onClick={onNavigate}>
+          <NavRow item={ACCOUNT_ITEM} active={pathname === "/settings"} />
+        </div>
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-chrome px-3 py-2.5">
+          <span className="truncate font-mono text-[11px] text-body">
+            {address ? shortAddress(address) : "..."}
+          </span>
+          <button
+            onClick={logout}
+            className="shrink-0 text-[11px] font-semibold text-kicker hover:underline"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* Below the lg breakpoint the permanent sidebar is hidden, so without this
+   there was no way to reach Send, Settings, or anything else on a phone.
+   Opens as a drawer over a blurred backdrop, closes on backdrop click, the
+   X, Escape, or navigating anywhere. */
+function MobileNav({ open, onClose, pathname, address, logout }) {
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden">
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+      />
+      <aside className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-[0_0_40px_rgba(0,0,0,0.15)]">
+        <div className="flex items-center justify-between px-6 py-6">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="font-serif text-[22px] text-ink"
+          >
+            Hulli
+          </Link>
+          <button
+            onClick={onClose}
+            aria-label="Close menu"
+            className="rounded-full p-1.5 text-muted hover:bg-chrome hover:text-ink"
+          >
+            <X className="h-5 w-5" strokeWidth={1.75} />
+          </button>
+        </div>
+        <SidebarContent
+          pathname={pathname}
+          address={address}
+          logout={logout}
+          onNavigate={onClose}
+        />
+      </aside>
+    </div>
+  );
+}
+
 /* demoEmail/demoAddress are only passed by /preview, the route used to
    generate the marketing screenshot from the real UI rather than a redrawn
    mock. Everywhere else the shell reads the signed-in account. */
@@ -197,6 +298,11 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
   const address = demoAddress ?? liveAddress;
   const email =
     demoEmail ?? user?.email?.address ?? user?.google?.email ?? null;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   return (
     <div className="flex flex-1 bg-app-surface">
@@ -206,44 +312,30 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
             Hulli
           </Link>
         </div>
-
-        <div className="flex-1 overflow-y-auto px-3 pb-4">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.title} className="mb-5">
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-                {group.title}
-              </p>
-              <div className="flex flex-col gap-0.5">
-                {group.items.map((item) => (
-                  <NavRow
-                    key={item.label}
-                    item={item}
-                    active={pathname === item.href}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="border-t border-hairline p-3">
-          <NavRow item={ACCOUNT_ITEM} active={pathname === "/settings"} />
-          <div className="mt-2 flex items-center justify-between rounded-xl bg-chrome px-3 py-2.5">
-            <span className="truncate font-mono text-[11px] text-body">
-              {address ? shortAddress(address) : "..."}
-            </span>
-            <button
-              onClick={logout}
-              className="shrink-0 text-[11px] font-semibold text-kicker hover:underline"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
+        <SidebarContent
+          pathname={pathname}
+          address={address}
+          logout={logout}
+        />
       </aside>
 
+      <MobileNav
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        pathname={pathname}
+        address={address}
+        logout={logout}
+      />
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-4 border-b border-hairline bg-white px-6 py-3.5">
+        <header className="flex items-center gap-3 border-b border-hairline bg-white px-4 py-3.5 sm:gap-4 sm:px-6">
+          <button
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded-lg p-1.5 text-ink hover:bg-chrome lg:hidden"
+          >
+            <Menu className="h-5 w-5" strokeWidth={1.75} />
+          </button>
           <Link href="/" className="font-serif text-xl text-ink lg:hidden">
             Hulli
           </Link>
@@ -264,12 +356,12 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
               className="w-full cursor-not-allowed rounded-full border border-card-border bg-chrome py-2 pl-10 pr-4 text-[13px] text-ink placeholder:text-muted/80"
             />
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto shrink-0">
             <AccountMenu email={email} address={address} logout={logout} />
           </div>
         </header>
 
-        <main className="flex-1 px-6 py-8 sm:px-10">
+        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

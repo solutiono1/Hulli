@@ -1,0 +1,92 @@
+# Hulli
+
+**A stablecoin-in, local-currency-out rail for students — without the bank-freeze that P2P crypto trading causes.**
+
+Built for [Zura Hack: Beta Edition](https://zura.com.ng/hackathon/beta-edition), Fintech & Payments track.
+
+![Hulli dashboard](docs/screenshots/dashboard.jpg)
+
+## The problem
+
+Students already use stablecoins. Parents and diaspora relatives send USDT/USDC for tuition, freelancers get paid in USDC, scholarship bodies want faster payouts than their current rails give them. Adoption isn't the gap — the last mile is:
+
+- Selling stablecoin peer-to-peer for naira (or shillings, or cedis) routinely **gets the recipient's bank account frozen**. This is the single most repeated complaint found in research, and it's not rare.
+- Virtual dollar cards get suspended or degraded without warning.
+- Fintech KYC holds funds for weeks with no explanation.
+- Institutional disbursement (NELFUND, scholarship bodies) is late and opaque — the student waiting has no visibility at all.
+- Worst part: **whoever sent the money has no idea any of this happened.** No receipt, no confirmation it arrived, no proof it reached who it was for.
+
+## How Hulli works
+
+1. **Sign in, get a wallet.** Privy creates an embedded Base wallet on first sign-in — email, SMS, or Google. No seed phrase, no wallet picker, no extension to install.
+2. **Receive stablecoin.** USDC lands on Base. Hulli never custodies it — it reads your balance live from the chain, it doesn't store it anywhere.
+3. **It grows while it sits.** Idle balance routes into a yield-bearing position (sUSDS/sDAI on mainnet) so it grows because of the asset held, not because Hulli is paying interest. That distinction is the line between a stablecoin product and an unregistered security, and it's treated as a hard constraint, not marketing copy.
+4. **Cash out through a licensed rail, not a P2P trade.** Redeeming hands the USDC to [Paycrest](https://paycrest.io), who already hold the licenses to pay out local currency. Because the payout comes from a licensed provider instead of a person on a P2P app, it doesn't look like crypto trading to a bank's fraud system — which is what actually causes the freezes today.
+5. **Sender-side proof of delivery.** Whoever sent the money gets confirmation it arrived. Selective disclosure, not full spend surveillance — nobody wants their stablecoin balance broadcast to their parents.
+
+## What's real right now
+
+This is a hackathon build on Base Sepolia testnet. Being direct about what's actually wired up versus what's UI-only:
+
+| Area | Status |
+| --- | --- |
+| Embedded wallet (Privy) | Live. Email/SMS sign-in create a real Base wallet. |
+| Balance, corridors, wallet address | Live, read directly from the chain — nothing is hardcoded. |
+| Growth / yield | Live on testnet, but it's a demo contract (`HulliDemoVault.sol`), not real yield. Deposit, redeem, and a `demoAccrue` function that only raises the exchange rate up to USDC it's actually holding — it can't show a number it can't pay out. The real thing (sUSDS/sDAI) only exists on mainnet. |
+| Cash out (Paycrest) | Not live. Paycrest only issues production API access after business verification, which has no sandbox to build against in the meantime. The screen says exactly this instead of faking a payout that didn't happen. |
+| Proof of delivery | UI built, not wired to a real delivery event yet — there's no live cash-out to attach a receipt to. |
+| Send | Live — real on-chain USDC transfer on Base Sepolia. |
+
+Nothing in the product shows a number it can't back up. Where a feature isn't live, the screen says so plainly instead of a dead button or a faked state.
+
+## Why this and not a P2P exchange
+
+| | Busha / P2P exchanges | Virtual dollar cards | Hulli |
+| --- | --- | --- | --- |
+| Bank-freeze risk | High — looks like crypto trading to a bank | N/A | Low — payout comes from a licensed rail |
+| Sender gets proof of delivery | No | No | Yes |
+| Custodies your funds | Often | Yes | No — non-custodial, Paycrest never touches Hulli's balance sheet |
+| Idle balance grows | No | No | Yes, required by design, never called "interest" |
+
+## Corridors
+
+NGN, KES, UGX, TZS — all four confirmed live on Paycrest's own active-corridor list. Ghana is explicitly not promised; it needs a different rail that isn't confirmed yet.
+
+## Try it
+
+```bash
+git clone https://github.com/solutiono1/Hulli.git
+cd Hulli/web
+npm install
+cp .env.local.example .env.local   # add a free Privy app ID from dashboard.privy.io
+npm run dev
+```
+
+Open `localhost:3000`, sign in with email, and Base Sepolia testnet USDC from [Circle's own faucet](https://faucet.circle.com) will show up live on the dashboard. No backend, no database — everything reads from the chain or from Privy's own session.
+
+## Stack
+
+- **Frontend**: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS 4.
+- **Wallets**: Privy embedded wallets + wagmi/viem.
+- **Chain**: Base (Sepolia for this build; mainnet is the real target).
+- **Demo vault**: `contracts/HulliDemoVault.sol`, deployed to Base Sepolia at `0x5324FDb5bD154BA2DAA0fD0B1a3b99Fe01574489`. Solidity, compiled with solc-js and deployed with viem directly — see [`contracts/README.md`](contracts/README.md) for why it avoids Hardhat's native binary.
+- **Off-ramp (not yet live)**: Paycrest, with Fonbnk as a backup rail.
+
+## What's not there yet
+
+- Real yield (sUSDS/sDAI) — the testnet vault proves the mechanism, not the real asset.
+- Paycrest cash-out — pending their business verification.
+- A real, earned proof-of-delivery event — currently only has somewhere to display one.
+- Anything beyond NGN/KES/UGX/TZS.
+
+## Repo layout
+
+```
+web/         Next.js app — everything a user touches
+contracts/   HulliDemoVault.sol and its deploy scripts
+internal/    Build notes, research, decisions — written for whoever picks this up next
+```
+
+## License
+
+MIT.

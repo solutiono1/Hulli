@@ -298,11 +298,11 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
   const address = demoAddress ?? liveAddress;
   const email =
     demoEmail ?? user?.email?.address ?? user?.google?.email ?? null;
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+  // The drawer remembers which route it was opened on, so navigating away
+  // closes it without a setState-in-effect round trip.
+  const [menuOpenedOn, setMenuOpenedOn] = useState(null);
+  const menuOpen = menuOpenedOn !== null && menuOpenedOn === pathname;
+  const setMenuOpen = (open) => setMenuOpenedOn(open ? pathname : null);
 
   return (
     <div className="flex flex-1 bg-app-surface">

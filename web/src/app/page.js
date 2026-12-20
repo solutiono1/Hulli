@@ -108,6 +108,13 @@ const FOOTER_COLUMNS = [
       { label: "What is still coming", href: "#how-it-works" },
     ],
   },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Privacy & Cookie Policy", href: "/privacy" },
+    ],
+  },
 ];
 
 const REPO = "https://github.com/solutiono1/Hulli";

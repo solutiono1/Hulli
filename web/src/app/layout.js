@@ -1,6 +1,7 @@
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import CookieNotice from "@/components/CookieNotice";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -16,7 +17,7 @@ const inter = Inter({
 export const metadata = {
   title: "Hulli",
   description:
-    "Hulli turns stablecoin into spendable, bank-freeze-safe local currency for students — with proof of delivery for whoever sent it.",
+    "Hulli turns stablecoin into spendable, bank-freeze-safe local currency for students, with proof of delivery for whoever sent it.",
 };
 
 export default function RootLayout({ children }) {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        <CookieNotice />
       </body>
     </html>
   );

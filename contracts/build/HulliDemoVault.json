@@ -1,0 +1,339 @@
+{
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "assetAddress",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AccrueTooLarge",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InsufficientReserve",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InsufficientShares",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Reentrant",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TransferFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAmount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "bps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "addedAssets",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "newTotalAssets",
+          "type": "uint256"
+        }
+      ],
+      "name": "DemoAccrue",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "shares",
+          "type": "uint256"
+        }
+      ],
+      "name": "Deposit",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "shares",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "name": "Redeem",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "from",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "name": "ReserveTopUp",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_ACCRUE_BPS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "asset",
+      "outputs": [
+        {
+          "internalType": "contract IERC20",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "shares",
+          "type": "uint256"
+        }
+      ],
+      "name": "convertToAssets",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "name": "convertToShares",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "bps",
+          "type": "uint256"
+        }
+      ],
+      "name": "demoAccrue",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "name": "deposit",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "shares",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "operator",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "shares",
+          "type": "uint256"
+        }
+      ],
+      "name": "redeem",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "reserveAvailable",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "sharesOf",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "assets",
+          "type": "uint256"
+        }
+      ],
+      "name": "topUpReserve",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalAssetsHeld",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalShares",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60c060405234801561000f575f5ffd5b50604051610a57380380610a5783398101604081905261002e91610043565b6001600160a01b03166080523360a052610070565b5f60208284031215610053575f5ffd5b81516001600160a01b0381168114610069575f5ffd5b9392505050565b60805160a0516109aa6100ad5f395f61017101525f8181610117015281816103910152818161047d0152818161058301526107c301526109aa5ff3fe608060405234801561000f575f5ffd5b50600436106100ca575f3560e01c8063570ca73511610088578063b6b55f2511610063578063b6b55f25146101a4578063c6e6f592146101b7578063db006a75146101ca578063f5eb42dc146101dd575f5ffd5b8063570ca7351461016c57806397eb1fdc14610193578063b3539b5d1461019b575f5ffd5b8062cfb182146100ce57806307a2d13a146100ea5780632bf62a81146100fd57806338d52e0f146101125780633a98ef39146101515780634d0f0f0414610159575b5f5ffd5b6100d760015481565b6040519081526020015b60405180910390f35b6100d76100f836600461088a565b6101fc565b61011061010b36600461088a565b61022b565b005b6101397f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020016100e1565b6100d75f5481565b61011061016736600461088a565b610326565b6101397f000000000000000000000000000000000000000000000000000000000000000081565b6100d761045c565b6100d76101f481565b6100d76101b236600461088a565b61050b565b6100d76101c536600461088a565b6106a7565b6100d76101d836600461088a565b6106ce565b6100d76101eb3660046108a1565b60026020525f908152604090205481565b5f5f545f0361020c57505f919050565b5f5460015461021b90846108e2565b61022591906108f9565b92915050565b60035460010361024e5760405163769dd35360e11b815260040160405180910390fd5b600160035580158061026157506101f481115b1561027f5760405163664712e760e01b815260040160405180910390fd5b5f6127108260015461029191906108e2565b61029b91906108f9565b90506102a561045c565b8111156102c5576040516328b35f2160e01b815260040160405180910390fd5b8060015f8282546102d69190610918565b9091555050600154604080518481526020810184905280820192909252517f03023ee058df844fed9b8f11427a6ca589ecba4b484c8742c752e7aecf2aa4b29181900360600190a150505f600355565b6003546001036103495760405163769dd35360e11b815260040160405180910390fd5b60016003555f81900361036f57604051631f2a200560e01b815260040160405180910390fd5b6040516323b872dd60e01b8152336004820152306024820152604481018290527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316906323b872dd906064016020604051808303815f875af11580156103df573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610403919061092b565b610420576040516312171d8360e31b815260040160405180910390fd5b60405181815233907fd1fe0fa2fb8079f19f59e29ce0a332d90356d10d8e688450d6cb919c0a107c3f9060200160405180910390a2505f600355565b6040516370a0823160e01b81523060048201525f9081906001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016906370a0823190602401602060405180830381865afa1580156104c2573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906104e6919061094a565b905060015481116104f8575f91505090565b6001546105059082610961565b91505090565b5f60035460010361052f5760405163769dd35360e11b815260040160405180910390fd5b60016003555f82900361055557604051631f2a200560e01b815260040160405180910390fd5b61055e826106a7565b6040516323b872dd60e01b8152336004820152306024820152604481018490529091507f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316906323b872dd906064016020604051808303815f875af11580156105d1573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906105f5919061092b565b610612576040516312171d8360e31b815260040160405180910390fd5b8160015f8282546106239190610918565b92505081905550805f5f82825461063a9190610918565b9091555050335f908152600260205260408120805483929061065d908490610918565b9091555050604080518381526020810183905233917f90890809c654f11d6e72a28fa60149770a0d11ec6c92319d6ceb2bb0a4ea1a1591015b60405180910390a25f600355919050565b5f805415806106b65750600154155b156106bf575090565b6001545f5461021b90846108e2565b5f6003546001036106f25760405163769dd35360e11b815260040160405180910390fd5b60016003555f82900361071857604051631f2a200560e01b815260040160405180910390fd5b335f9081526002602052604090205482111561074757604051633999656760e01b815260040160405180910390fd5b610750826101fc565b335f90815260026020526040812080549293508492909190610773908490610961565b92505081905550815f5f82825461078a9190610961565b925050819055508060015f8282546107a29190610961565b909155505060405163a9059cbb60e01b8152336004820152602481018290527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03169063a9059cbb906044016020604051808303815f875af1158015610811573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610835919061092b565b610852576040516312171d8360e31b815260040160405180910390fd5b604080518381526020810183905233917fe5b754fb1abb7f01b499791d0b820ae3b6af3424ac1c59768edb53f4ec31a9299101610696565b5f6020828403121561089a575f5ffd5b5035919050565b5f602082840312156108b1575f5ffd5b81356001600160a01b03811681146108c7575f5ffd5b9392505050565b634e487b7160e01b5f52601160045260245ffd5b8082028115828204841417610225576102256108ce565b5f8261091357634e487b7160e01b5f52601260045260245ffd5b500490565b80820180821115610225576102256108ce565b5f6020828403121561093b575f5ffd5b815180151581146108c7575f5ffd5b5f6020828403121561095a575f5ffd5b5051919050565b81810381811115610225576102256108ce56fea26469706673582212205ccd51baf32dbc9836dc8fb09795138bc4715be952f403713c7a8603aa22406664736f6c634300081c0033"
+}

@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Hulli design tokens. See C:\Users\USER\.claude\skills\davinci\outputs\hulli-DESIGN.md */
+  --color-background: #fdefda;
+  --color-foreground: #1a1a1a;
+  --color-primary: #f7b96b;
+  --color-primary-tint: #fbd9a8;
+  --color-ink: #1a1a1a;
+  --color-sky: #4fa6e8;
+  --color-gold: #dfae72;
+  --color-muted: #8a8a8a;
+  --color-body: #4b4b4b;
+  --color-kicker: #c98a3e;
+  --color-card-border: #f0e4cc;
+  --color-hairline: #efe6d6;
+  --color-chrome: #f5f0e6;
+  /* The signed-in app sits on near-white, not the landing page cream:
+     a product screen reads as clean, a marketing page reads as warm. */
+  --color-app-surface: #fbfaf8;
+  --color-signal-green: #1e9e63;
+  --color-signal-green-bg: #e6f6ee;
+  --color-signal-red: #d9534f;
+  --color-signal-red-bg: #fbe9e8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-tint: var(--color-primary-tint);
+  --color-ink: var(--color-ink);
+  --color-sky: var(--color-sky);
+  --color-gold: var(--color-gold);
+  --color-muted: var(--color-muted);
+  --color-body: var(--color-body);
+  --color-kicker: var(--color-kicker);
+  --color-card-border: var(--color-card-border);
+  --color-hairline: var(--color-hairline);
+  --color-chrome: var(--color-chrome);
+  --color-app-surface: var(--color-app-surface);
+  --color-signal-green: var(--color-signal-green);
+  --color-signal-green-bg: var(--color-signal-green-bg);
+  --color-signal-red: var(--color-signal-red);
+  --color-signal-red-bg: var(--color-signal-red-bg);
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* One copy of the list is rendered twice, so -50% lands exactly where the
+   loop started and the scroll has no visible seam. */
+@keyframes hulli-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: hulli-marquee 32s linear infinite;
 }

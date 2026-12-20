@@ -21,7 +21,9 @@ export default function Providers({ children }) {
       config={{
         loginMethods: ["email", "sms", "google"],
         embeddedWallets: {
-          createOnLogin: "users-without-wallets",
+          ethereum: {
+            createOnLogin: "users-without-wallets",
+          },
         },
         defaultChain: baseSepolia,
         supportedChains: [baseSepolia, base],

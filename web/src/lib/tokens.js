@@ -11,3 +11,6 @@ export const USDC_ADDRESS = {
 export const USDC_DECIMALS = 6;
 
 export const TESTNET_FAUCET_URL = "https://faucet.circle.com";
+
+// Verified live (loads a real address page, Cloudflare bot-check aside).
+export const EXPLORER_TX_URL = (hash) => `https://sepolia.basescan.org/tx/${hash}`;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
 import { useAccount, useReadContract } from "wagmi";
 import { formatUnits } from "viem";
@@ -123,6 +124,10 @@ export default function Dashboard() {
                 </span>
                 {address ? <CopyButton value={address} /> : null}
               </div>
+
+              <Link href="/send" className="mt-4 inline-flex">
+                <Pill variant="dark">Send &amp; get proof of delivery</Pill>
+              </Link>
             </>
           )}
         </div>

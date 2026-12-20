@@ -1,192 +1,519 @@
 "use client";
 
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { useAccount } from "wagmi";
+import { useState } from "react";
+import Image from "next/image";
+import { usePrivy } from "@privy-io/react-auth";
+import AppPreview, { PREVIEW_TABS } from "@/components/landing/AppPreview";
+import BrowserMockup from "@/components/landing/BrowserMockup";
+import {
+  AmberEyebrow,
+  ArrowRight,
+  Pill,
+  PlainEyebrow,
+  RuledEyebrow,
+  SectionHeading,
+  SegmentedTabs,
+} from "@/components/landing/ui";
 
-const CORRIDORS = [
-  { code: "NGN", label: "Nigeria" },
-  { code: "KES", label: "Kenya" },
-  { code: "UGX", label: "Uganda" },
-  { code: "TZS", label: "Tanzania" },
+const WORDMARKS = [
+  "Base",
+  "Paycrest",
+  "Privy",
+  "NGN Nigeria",
+  "KES Kenya",
+  "UGX Uganda",
+  "TZS Tanzania",
 ];
 
 const STEPS = [
   {
-    number: "1",
-    title: "Connect your wallet",
+    n: "01",
+    title: "Sign in with your email",
     status: "live",
-    tint: "bg-tint-lavender",
-    body: "Working now, on Base. The only fully wired-up piece so far — everything below is still being built, and says so.",
+    body: "No wallet to install, no seed phrase to lose. A Base wallet is created for you in the background.",
   },
   {
-    number: "2",
-    title: "Your balance grows, just by holding it",
-    status: "pending",
-    tint: "bg-tint-peach",
-    body: "Held as a yield-bearing stablecoin, not plain USDC — it grows on its own. Never framed as interest, because it isn't.",
+    n: "02",
+    title: "It grows while it sits",
+    status: "coming next",
+    body: "Held as a yield-bearing stablecoin. The balance rises because of the asset, never a rate we promise you.",
   },
   {
-    number: "3",
-    title: "Cash out to local currency",
-    status: "pending",
-    tint: "bg-tint-mint",
-    body: "Redeemed back to USDC, then off-ramped through Paycrest — never a P2P trade, so it never reads as crypto trading to a bank's fraud system.",
-  },
-  {
-    number: "4",
-    title: "Whoever sent it gets proof",
-    status: "pending",
-    tint: "bg-tint-pink",
-    body: "Selective disclosure, not full spend surveillance — the sender sees it landed, not every line of your spending.",
+    n: "03",
+    title: "Cash out to local money",
+    status: "coming next",
+    body: "Redeemed to USDC, then routed through Paycrest. Never a P2P trade, so it does not look like crypto to a bank.",
   },
 ];
 
-function Pill({ children, variant = "primary", className = "" }) {
-  const base =
-    "inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition-colors";
-  // Each variant is a complete, self-contained color treatment. Never pass a
-  // variant AND a conflicting color className together — Tailwind resolves
-  // same-specificity class conflicts by stylesheet order, not by which class
-  // appears later in this string, so stacking two "bg-*" utilities is
-  // fragile and was rendering unpredictably. Add a new variant instead.
-  const variants = {
-    primary: "bg-primary text-white hover:bg-primary-soft",
-    soft: "bg-primary/10 text-primary hover:bg-primary/15",
-    ghost: "bg-white text-primary hover:bg-primary/5",
-    inverse: "bg-white text-primary hover:bg-white/90",
-    inverseSoft: "bg-white/15 text-white hover:bg-white/25",
-  };
+const FACTS = [
+  {
+    label: "Corridors live",
+    value: "4",
+    lead: "NGN, KES, UGX, TZS",
+    body: "Confirmed on Paycrest's own active-corridors list. No other currency is promised until it is verified.",
+  },
+  {
+    label: "Funds we custody",
+    value: "0",
+    lead: "non-custodial, always",
+    body: "Every cash-out routes through Paycrest's licensed rails. Hulli never holds your money, by design.",
+  },
+  {
+    label: "Seed phrases to keep",
+    value: "0",
+    lead: "the wallet is invisible",
+    body: "Students sign in the way they sign in to anything else. The web3 part stays out of their way.",
+  },
+];
+
+const FOOTER_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "How it works", href: "#how-it-works" },
+      { label: "Corridors", href: "#corridors" },
+      { label: "Growth", href: "#growth" },
+      { label: "Proof of delivery", href: "#proof" },
+    ],
+  },
+  {
+    title: "Built with",
+    links: [
+      { label: "Base", href: "https://base.org", external: true },
+      { label: "Paycrest", href: "https://paycrest.io", external: true },
+      { label: "Privy", href: "https://privy.io", external: true },
+    ],
+  },
+  {
+    title: "Hackathon",
+    links: [
+      {
+        label: "Zura Hack: Beta Edition",
+        href: "https://zura.com.ng/hackathon/beta-edition",
+        external: true,
+      },
+      {
+        label: "Source on GitHub",
+        href: "https://github.com/solutiono1/Hulli",
+        external: true,
+      },
+    ],
+  },
+  {
+    title: "Honesty",
+    links: [
+      { label: "What works today", href: "#how-it-works" },
+      { label: "What is still coming", href: "#how-it-works" },
+    ],
+  },
+];
+
+const REPO = "https://github.com/solutiono1/Hulli";
+
+function NavLink({ href, children }) {
   return (
-    <span className={`${base} ${variants[variant]} ${className}`}>
+    <a
+      href={href}
+      className="text-[15px] text-white/90 transition-colors hover:text-white"
+    >
       {children}
-    </span>
+    </a>
   );
 }
 
-function StepCard({ step }) {
-  const isLive = step.status === "live";
+function Wordmarks({ tone = "cream" }) {
   return (
-    <div
-      className={`${step.tint} flex flex-col gap-3 rounded-[28px] p-6 transition-transform hover:-translate-y-1`}
-    >
-      <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-sm font-semibold text-background">
-          {step.number}
-        </span>
+    <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+      {WORDMARKS.map((name) => (
         <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            isLive ? "bg-primary text-white" : "bg-white/70 text-muted"
+          key={name}
+          className={`text-[17px] font-semibold tracking-tight ${
+            tone === "cream" ? "text-ink/55" : "text-ink/70"
           }`}
         >
-          {isLive ? "live" : "coming next"}
+          {name}
         </span>
-      </div>
-      <h3 className="text-lg font-semibold tracking-tight text-foreground">
-        {step.title}
-      </h3>
-      <p className="text-sm leading-relaxed text-foreground/70">
-        {step.body}
-      </p>
+      ))}
     </div>
   );
 }
 
 export default function Home() {
-  const { isConnected } = useAccount();
+  const { ready, authenticated, user, login, logout } = usePrivy();
+  const [tab, setTab] = useState("balance");
+  const address = user?.wallet?.address;
+  const signedInLabel = address
+    ? `${address.slice(0, 6)}...${address.slice(-4)}`
+    : "Signed in";
 
   return (
     <div className="flex flex-1 flex-col bg-background font-sans">
-      {/* Top bar */}
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6">
-        <span className="text-lg font-bold tracking-tight text-foreground">
-          Hulli
-        </span>
-        <ConnectButton />
-      </header>
+      {/* 1 + 2. Nav and hero, over the painted backdrop */}
+      <section className="relative">
+        <Image
+          src="/images/hero-temple-sky.png"
+          alt=""
+          fill
+          priority
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/5 to-background" />
 
-      {/* Hero */}
-      <section className="bg-primary-soft">
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-6 px-6 py-24 text-left">
-          <Pill variant="inverseSoft">Built for Zura Hack: Beta Edition</Pill>
-          <h1 className="text-4xl font-bold leading-[1.05] tracking-tighter text-white sm:text-6xl">
-            Turn stablecoin into spendable money, without the bank freeze.
-          </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-white/80">
-            A parent, client, or diaspora relative sends stablecoin. You get
-            it as safe, legitimate local currency — and whoever sent it gets
-            proof it arrived.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <ConnectButton.Custom>
-              {({ account, openConnectModal }) => (
-                <button onClick={openConnectModal}>
-                  <Pill variant="inverse">
-                    {account ? "Wallet connected" : "Connect wallet to start"}
-                  </Pill>
-                </button>
-              )}
-            </ConnectButton.Custom>
-            <span className="text-sm text-white/60">
-              Base Sepolia for now — mainnet before the live demo.
+        <nav className="relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between px-6 py-6">
+          <div className="flex items-center gap-8">
+            <span className="font-serif text-xl font-medium text-white">
+              Hulli
             </span>
+            <div className="hidden items-center gap-6 lg:flex">
+              <NavLink href="#how-it-works">How it works</NavLink>
+              <NavLink href="#corridors">Corridors</NavLink>
+              <NavLink href="#growth">Growth</NavLink>
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="hidden items-center gap-6 lg:flex">
+              <NavLink href="#proof">Proof</NavLink>
+              <NavLink href={REPO}>Source</NavLink>
+            </div>
+            <Pill
+              variant="light"
+              withChevron
+              disabled={!ready}
+              onClick={authenticated ? logout : login}
+            >
+              {authenticated ? signedInLabel : "Get started"}
+            </Pill>
+          </div>
+        </nav>
+
+        <div className="relative z-10 mx-auto flex w-full max-w-[760px] flex-col items-center gap-7 px-6 pt-14 text-center">
+          <RuledEyebrow>Stablecoin in, local currency out</RuledEyebrow>
+          <h1 className="font-serif text-[44px] font-normal leading-[1.02] tracking-tight text-white sm:text-[76px]">
+            <span className="block">Turn stablecoin into</span>
+            <span className="block">spendable money</span>
+          </h1>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Pill variant="frost" withChevron as="a" href="#how-it-works">
+              See how it works
+            </Pill>
+            <Pill
+              variant="light"
+              withChevron
+              disabled={!ready}
+              onClick={login}
+            >
+              {authenticated ? "You are signed in" : "Get started"}
+            </Pill>
+          </div>
+          <SegmentedTabs
+            tabs={PREVIEW_TABS}
+            value={tab}
+            onChange={setTab}
+            tone="tint"
+          />
+        </div>
+
+        {/* Product card, clipped at the bottom so the UI runs off the edge */}
+        <div className="relative z-10 mx-auto mt-12 w-full max-w-[1100px] px-6">
+          <div className="h-[380px] overflow-hidden rounded-t-2xl border border-black/5 bg-white shadow-[0_30px_60px_rgba(0,0,0,0.25)] sm:h-[430px]">
+            <div className="overflow-hidden">
+              <AppPreview tab={tab} />
+            </div>
           </div>
         </div>
       </section>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-20 px-6 py-20">
-        {/* How it works */}
-        <section className="flex flex-col gap-6">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted">
-            How it works
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {STEPS.map((step) => (
-              <StepCard key={step.number} step={step} />
-            ))}
-          </div>
-        </section>
+      {/* 3. Trust band */}
+      <section id="corridors" className="scroll-mt-10 px-6 pb-8 pt-16">
+        <p className="mb-10 text-center text-[17px] text-muted">
+          What Hulli runs on, and where it pays out
+        </p>
+        <div className="mx-auto max-w-[1200px]">
+          <Wordmarks />
+        </div>
+        <p className="mx-auto mt-8 max-w-[620px] text-center text-xs text-muted">
+          Product preview above uses illustrative figures, not live balances.
+          Corridors are confirmed against Paycrest&apos;s active list.
+        </p>
+      </section>
 
-        {/* Corridors — single accent-color moment */}
-        <section className="flex flex-col items-start gap-4 rounded-[28px] bg-accent/90 px-8 py-10">
-          <span className="rounded-full bg-foreground/90 px-3 py-1 text-xs font-semibold text-background">
-            Built for Africa first
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            Live on four corridors from day one
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {CORRIDORS.map((c) => (
-              <span
-                key={c.code}
-                className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground"
-              >
-                {c.code} · {c.label}
+      {/* 4. Feature card: growth */}
+      <section id="growth" className="scroll-mt-10 px-6 py-24">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 overflow-hidden rounded-[28px] bg-white shadow-[0_8px_40px_rgba(0,0,0,0.06)] lg:grid-cols-[42%_1fr]">
+          <div className="relative min-h-[360px] p-6 lg:p-8">
+            <div className="relative h-full w-full overflow-hidden rounded-[20px]">
+              <Image
+                src="/images/portrait-franklin.png"
+                alt="Painted portrait in the style of money engraving"
+                width={720}
+                height={900}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="absolute right-10 top-10 h-28 w-24 overflow-hidden rounded-xl border-2 border-white shadow-[0_8px_20px_rgba(0,0,0,0.2)]">
+              <Image
+                src="/images/portrait-generic-statesman.png"
+                alt="Second painted portrait, inset"
+                width={200}
+                height={260}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col items-start justify-center gap-5 p-8 lg:p-14">
+            <PlainEyebrow>Required, not optional</PlainEyebrow>
+            <h2 className="font-serif text-[34px] font-normal leading-[1.08] tracking-tight text-ink sm:text-[44px]">
+              Money has always grown quietly, in the right hands
+            </h2>
+            <p className="max-w-[460px] text-[16px] leading-relaxed text-body">
+              Hulli holds your balance as a yield-bearing stablecoin, so it
+              grows just by sitting there. We never call that interest, because
+              it is not: it is the asset itself appreciating, and it ships with
+              every account rather than as an upsell.
+            </p>
+            <button
+              onClick={login}
+              disabled={!ready}
+              className="mt-2 inline-flex items-center gap-3 text-[15px] font-semibold text-ink disabled:opacity-50"
+            >
+              Get started
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chrome">
+                <ArrowRight />
               </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Cash-out and proof, with the browser mockup */}
+      <section id="cashout" className="scroll-mt-10 px-6 py-24">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-8">
+          <SegmentedTabs
+            tabs={PREVIEW_TABS}
+            value={tab}
+            onChange={setTab}
+            tone="solid"
+          />
+          <SectionHeading
+            lines={["Cash out without", "the bank freeze"]}
+          >
+            Redeemed to USDC, then paid out through licensed local rails, with a
+            receipt for whoever sent it.
+          </SectionHeading>
+          <Pill variant="dark" disabled={!ready} onClick={login}>
+            Get started
+          </Pill>
+          <div id="proof" className="mt-6 w-full scroll-mt-10">
+            <BrowserMockup />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. How it works heading */}
+      <section id="how-it-works" className="scroll-mt-10 px-6 pt-24">
+        <div className="mx-auto max-w-[1200px]">
+          <SectionHeading
+            eyebrow={<AmberEyebrow>How Hulli works</AmberEyebrow>}
+            lines={["Four steps from", "stablecoin to cash"]}
+          >
+            One of them works today. The rest say plainly that they are still
+            being built, because pretending otherwise would be worse.
+          </SectionHeading>
+        </div>
+      </section>
+
+      {/* 7. Fanned step cards over a black summary card */}
+      <section className="px-6 pb-8 pt-16">
+        <div className="relative mx-auto flex max-w-[900px] flex-col items-center">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center sm:gap-0">
+            {STEPS.map((step, i) => (
+              <div
+                key={step.n}
+                className={`w-full max-w-[280px] rounded-2xl bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.08)] sm:w-[260px] ${
+                  i === 0
+                    ? "sm:-mr-5 sm:rotate-[-6deg]"
+                    : i === 1
+                      ? "sm:z-10 sm:-mt-4"
+                      : "sm:-ml-5 sm:rotate-[6deg]"
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <p className="text-[15px] font-semibold text-ink">
+                    {step.title}
+                  </p>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      step.status === "live"
+                        ? "bg-primary text-white"
+                        : "bg-chrome text-muted"
+                    }`}
+                  >
+                    {step.status}
+                  </span>
+                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-body">
+                  {step.body}
+                </p>
+                <p className="mt-4 text-right text-[30px] font-semibold leading-none text-black/10">
+                  {step.n}
+                </p>
+              </div>
             ))}
           </div>
-          <p className="text-sm text-foreground/70">
-            Confirmed live on Paycrest&apos;s own active-corridors list. No
-            other currency is promised until it&apos;s actually verified.
-          </p>
-        </section>
 
-        {/* Trust / non-custodial — navy accent, reserved for this one moment */}
-        <section className="flex flex-col gap-4 rounded-[28px] bg-navy px-8 py-12 text-white">
-          <h2 className="text-2xl font-bold tracking-tight">
-            We never hold your money.
-          </h2>
-          <p className="max-w-xl text-white/70 leading-relaxed">
-            Every cash-out routes through Paycrest&apos;s own licensed rails —
-            Hulli never custodies funds. That&apos;s not just a compliance
-            choice, it&apos;s what keeps your cash-out from ever looking like
-            P2P crypto trading to your bank&apos;s fraud system.
-          </p>
-        </section>
-      </main>
+          <div className="relative z-20 -mt-6 w-full max-w-[460px] overflow-hidden rounded-[22px] bg-black p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
+            <p className="text-[15px] font-semibold">Proof of delivery</p>
+            <p className="mt-0.5 text-[13px] text-white/60">
+              The fourth step, and the reason senders trust it
+            </p>
+            <div className="mt-10 flex items-end justify-between">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[40px] font-semibold leading-none">
+                  04
+                </span>
+                <span className="text-[14px] text-white/60">
+                  selective, not surveillance
+                </span>
+              </div>
+              <span className="h-12 w-12 rounded-full bg-primary shadow-[0_0_30px_rgba(247,185,107,0.8)]" />
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <footer className="mx-auto w-full max-w-5xl px-6 py-10 text-xs text-muted">
-        Hulli — a Zura Hack: Beta Edition entry. Nothing here claims to be
-        finished until it is.
+      {/* 8. Fact cards */}
+      <section className="px-6 pb-24 pt-16">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-5 md:grid-cols-3">
+          {FACTS.map((fact) => (
+            <div
+              key={fact.label}
+              className="rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-kicker">
+                {fact.label}
+              </p>
+              <p className="mt-6 text-[56px] font-semibold leading-none tracking-tight text-ink">
+                {fact.value}
+              </p>
+              <p className="mt-2 text-[15px] text-ink">{fact.lead}</p>
+              <p className="mt-5 text-[14px] leading-relaxed text-body">
+                {fact.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 9. Full-bleed banner with the amber pill */}
+      <section className="relative">
+        <div className="relative h-[360px] w-full sm:h-[460px]">
+          <Image
+            src="/images/hero-temple-sky.png"
+            alt=""
+            fill
+            className="object-cover"
+          />
+          <div className="absolute inset-0 flex items-center justify-center px-6">
+            <span className="rounded-full bg-primary px-10 py-6 text-center font-serif text-[26px] font-normal leading-tight text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)] sm:px-14 sm:text-[44px]">
+              Turn stablecoin into spendable money
+            </span>
+          </div>
+        </div>
+        {/* 10. Amber wordmark band */}
+        <div className="bg-primary px-6 py-7">
+          <div className="mx-auto max-w-[1200px]">
+            <Wordmarks tone="amber" />
+          </div>
+        </div>
+      </section>
+
+      {/* 11. Footer */}
+      <footer className="mt-24 bg-black text-white">
+        <div className="mx-auto w-full max-w-[1200px] px-6 py-14">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[260px_1fr]">
+            <span className="font-serif text-[28px] font-medium">Hulli</span>
+
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer"
+              className="group relative block overflow-hidden rounded-xl bg-sky p-7"
+            >
+              <Image
+                src="/images/hero-temple-sky.png"
+                alt=""
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-transparent" />
+              <div className="relative max-w-[460px]">
+                <p className="font-serif text-[26px] leading-tight text-white drop-shadow-sm">
+                  Follow the build.
+                  <br />
+                  Hulli is public, commit by commit
+                </p>
+                <div className="mt-6 flex max-w-sm items-stretch">
+                  <span className="flex h-[52px] flex-1 items-center rounded-l-[4px] bg-white px-4 text-[15px] text-body">
+                    github.com/solutiono1/Hulli
+                  </span>
+                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-r-[4px] bg-black text-white transition-colors group-hover:bg-[#2D2D2D]">
+                    <ArrowRight />
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div className="mt-14 grid grid-cols-2 gap-8 lg:grid-cols-4">
+            {FOOTER_COLUMNS.map((col, i) => (
+              <div
+                key={col.title}
+                className={`flex flex-col gap-3 ${
+                  i > 0 ? "lg:border-l lg:border-white/10 lg:pl-8" : ""
+                }`}
+              >
+                <p className="text-[15px] font-semibold text-white">
+                  {col.title}
+                </p>
+                {col.links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    {...(link.external
+                      ? { target: "_blank", rel: "noreferrer" }
+                      : {})}
+                    className="text-[14px] text-white/70 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              Hulli 2026. Nothing here claims to be finished until it is.
+            </span>
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Hulli on GitHub"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition-colors hover:bg-[#F5EEDD]"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+              </svg>
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   );

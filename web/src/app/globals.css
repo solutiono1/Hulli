@@ -1,38 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  /* Hulli design tokens — see internal/DESIGN.md for the full spec and the
-     reference-site research behind these choices. Real hex values pulled
-     from Ridima/Paga/Xara via computed-style inspection, not estimated. */
-  --color-background: #fafbff;
+  /* Hulli design tokens. See C:\Users\USER\.claude\skills\davinci\outputs\hulli-DESIGN.md */
+  --color-background: #fdefda;
   --color-foreground: #1a1a1a;
-  --color-primary: #625de3;
-  --color-primary-soft: #7165e3;
-  --color-accent: #f5cf48;
-  --color-navy: #091936;
-  --color-muted: #6b7280;
-
-  /* Ridima's 2x2 pastel feature-card tints */
-  --color-tint-lavender: #efeefc;
-  --color-tint-peach: #fdf0e5;
-  --color-tint-mint: #e8f8f0;
-  --color-tint-pink: #fdeef3;
+  --color-primary: #f7b96b;
+  --color-primary-tint: #fbd9a8;
+  --color-ink: #1a1a1a;
+  --color-sky: #4fa6e8;
+  --color-gold: #dfae72;
+  --color-muted: #8a8a8a;
+  --color-body: #4b4b4b;
+  --color-kicker: #c98a3e;
+  --color-card-border: #f0e4cc;
+  --color-hairline: #efe6d6;
+  --color-chrome: #f5f0e6;
+  --color-signal-green: #1e9e63;
+  --color-signal-green-bg: #e6f6ee;
+  --color-signal-red: #d9534f;
+  --color-signal-red-bg: #fbe9e8;
 }
 
 @theme inline {
   --color-background: var(--color-background);
   --color-foreground: var(--color-foreground);
   --color-primary: var(--color-primary);
-  --color-primary-soft: var(--color-primary-soft);
-  --color-accent: var(--color-accent);
-  --color-navy: var(--color-navy);
+  --color-primary-tint: var(--color-primary-tint);
+  --color-ink: var(--color-ink);
+  --color-sky: var(--color-sky);
+  --color-gold: var(--color-gold);
   --color-muted: var(--color-muted);
-  --color-tint-lavender: var(--color-tint-lavender);
-  --color-tint-peach: var(--color-tint-peach);
-  --color-tint-mint: var(--color-tint-mint);
-  --color-tint-pink: var(--color-tint-pink);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-body: var(--color-body);
+  --color-kicker: var(--color-kicker);
+  --color-card-border: var(--color-card-border);
+  --color-hairline: var(--color-hairline);
+  --color-chrome: var(--color-chrome);
+  --color-signal-green: var(--color-signal-green);
+  --color-signal-green-bg: var(--color-signal-green-bg);
+  --color-signal-red: var(--color-signal-red);
+  --color-signal-red-bg: var(--color-signal-red-bg);
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
 }
 
 body {

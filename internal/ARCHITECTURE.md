@@ -25,10 +25,16 @@ Mechanism: the student's balance sits in the yield token; its redeemable value (
 
 Not in scope for MVP: active Aave/Morpho lending integration (a real roadmap item, not a demo-day feature).
 
+### Wallet UX: Privy embedded wallets, required, not a connect-wallet flow
+**Resolved 2026-12-19.** Students sign in with email/phone/Google via Privy (`@privy-io/react-auth` + `@privy-io/wagmi`); Privy creates a Base wallet for them invisibly on first login (`embeddedWallets.createOnLogin: "users-without-wallets"`). No seed phrase, no wallet picker, no "connect wallet" button in the student-facing flow.
+
+This isn't a UI preference, it's load-bearing for the whole thesis: Hulli exists to bridge web2-native students into stablecoin rails without requiring them to already understand wallets. An earlier build mistakenly shipped RainbowKit's raw connect-wallet modal as the hero CTA, which silently assumed every visitor already owned a self-custody wallet. That was a stub left over from proving the Base chain connection worked, not a real onboarding decision, and it contradicted the product's core bridge thesis. RainbowKit has been fully removed (`npm uninstall @rainbow-me/rainbowkit`) in favor of Privy.
+
+Open question for later, not blocking the MVP demo: whether the sender side (diaspora relative, business) should get a separate "connect existing wallet" option for people who already hold stablecoin, versus going through the same embedded-wallet email flow. Default for now: same Privy flow for both sides, since it works for either case and avoids maintaining two auth systems under time pressure.
+
 ## Not yet decided — resolve before/while building
 - **Frontend framework.** No decision made for this project specifically.
 - **Backend / API layer**, if any — depends on how much logic can live client-side vs. needs a server (e.g. for coordinating sender → Paycrest order → student notification).
-- **Wallet integration** — how the student and sender interact with their Base-chain balance (custodial-feeling UX vs. actual non-custodial wallet, e.g. smart-account/account-abstraction options worth considering given the target users are not crypto-native).
 - **Database/storage**, if any, for transaction history and proof-of-delivery records — needs to support the "legible, bank-safe-looking transaction history" requirement from [PRD.md](PRD.md).
 - **Proof-of-delivery mechanism** — needs a concrete technical design: likely an on-chain or signed-attestation record the sender can check, with the student controlling what's disclosed (selective disclosure, not full visibility). Look at how Cachet and iwa implemented their disclosure/privacy logic before designing this from scratch — it's directly reusable prior art.
 - **Hosting/deployment target** for the demo.

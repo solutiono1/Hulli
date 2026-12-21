@@ -9,6 +9,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Banknote,
+  ReceiptText,
   BookOpen,
   Building2,
   ChevronDown,
@@ -38,6 +39,7 @@ const NAV_GROUPS = [
       { label: "Overview", href: "/dashboard", icon: LayoutGrid, live: true },
       { label: "Send", href: "/send", icon: ArrowUpRight, live: true },
       { label: "Receive", icon: ArrowDownLeft, live: false },
+      { label: "Transactions", href: "/history", icon: ReceiptText, live: true },
       { label: "Cash out", href: "/cash-out", icon: Banknote, live: true },
       {
         label: "Proof of delivery",

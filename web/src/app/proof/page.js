@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { isHash } from "viem";
 import PageGate from "@/components/app/PageGate";
 import { Card, SoonBadge } from "@/components/app/ui";
@@ -35,6 +36,12 @@ export default function ProofPage() {
           <p className="mt-1 text-sm text-body">
             Paste the transaction hash from a send. The receipt is read from
             the chain when you open it, so it cannot be edited after the fact.
+          </p>
+          <p className="mt-2 text-sm text-body">
+            Looking for your own payments?{" "}
+            <Link href="/history" className="font-semibold text-kicker hover:underline">
+              See all your transactions
+            </Link>
           </p>
           <form onSubmit={lookUp} className="mt-4">
             <input

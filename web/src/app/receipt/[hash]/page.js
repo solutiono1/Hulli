@@ -8,15 +8,30 @@ import { usePrivy } from "@privy-io/react-auth";
 import {
   useBlock,
   useWaitForTransactionReceipt,
+  useTransaction,
   useAccount,
 } from "wagmi";
-import { decodeEventLog, formatUnits } from "viem";
+import { decodeEventLog, formatEther, formatUnits } from "viem";
 import { ERC20_TRANSFER_EVENT } from "@/lib/erc20";
-import { USDC_DECIMALS, EXPLORER_TX_URL } from "@/lib/tokens";
+import { USDC_ADDRESS, USDC_DECIMALS, EXPLORER_TX_URL } from "@/lib/tokens";
+import { CopyButton } from "@/components/app/ui";
+import { ExternalLink, Printer } from "lucide-react";
 import { Pill } from "@/components/landing/ui";
 
 function shortAddress(address) {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
+function Row({ label, copy, children }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className="flex items-center gap-3 text-right text-ink">
+        {children}
+        {copy ? <CopyButton value={copy} /> : null}
+      </dd>
+    </div>
+  );
 }
 
 function purposeStorageKey(hash) {
@@ -39,7 +54,7 @@ export default function Receipt() {
 
 function ReceiptContent() {
   const { hash } = useParams();
-  const { chain } = useAccount();
+  const { chain, address: me } = useAccount();
   // A sender who opens a shared receipt link may not have a Hulli account,
   // so only signed-in users are pointed at the dashboard.
   const { ready, authenticated } = usePrivy();
@@ -53,6 +68,8 @@ function ReceiptContent() {
     isError,
   } = useWaitForTransactionReceipt({ hash });
 
+  const { data: tx } = useTransaction({ hash });
+
   const { data: block } = useBlock({
     blockNumber: receipt?.blockNumber,
     query: { enabled: Boolean(receipt?.blockNumber) },
@@ -60,7 +77,9 @@ function ReceiptContent() {
 
   const transfer = useMemo(() => {
     if (!receipt) return null;
+    const usdc = Object.values(USDC_ADDRESS).map((a) => a.toLowerCase());
     for (const log of receipt.logs) {
+      if (!usdc.includes(log.address.toLowerCase())) continue;
       try {
         const decoded = decodeEventLog({
           abi: [ERC20_TRANSFER_EVENT],
@@ -74,6 +93,24 @@ function ReceiptContent() {
     }
     return null;
   }, [receipt]);
+
+  // Base charges an L2 execution fee plus an L1 data fee; both are on the receipt.
+  const networkFee = receipt
+    ? receipt.gasUsed * receipt.effectiveGasPrice + (receipt.l1Fee ?? 0n)
+    : null;
+  const mine = me?.toLowerCase();
+  const direction = !transfer || !mine
+    ? null
+    : transfer.from.toLowerCase() === mine && transfer.to.toLowerCase() === mine
+      ? "self"
+      : transfer.from.toLowerCase() === mine
+        ? "out"
+        : transfer.to.toLowerCase() === mine
+          ? "in"
+          : null;
+  const sign = direction === "out" ? "-" : direction === "in" ? "+" : "";
+  const title =
+    direction === "out" ? "Sent" : direction === "in" ? "Received" : "Transfer";
 
   const savedNote = useMemo(() => {
     if (typeof window === "undefined" || !hash) return null;
@@ -100,7 +137,7 @@ function ReceiptContent() {
       <div className="w-full max-w-xl">
         <Link
           href={homeHref}
-          className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-semibold text-body hover:text-ink"
+          className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-semibold text-body hover:text-ink print:hidden"
         >
           <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
           {homeLabel}
@@ -120,71 +157,98 @@ function ReceiptContent() {
             </p>
           ) : (
             <>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-signal-green" />
-                <span className="text-[13px] font-semibold text-signal-green">
-                  Delivered
-                </span>
+              <div className="flex items-center justify-between">
+                <p className="text-[15px] font-semibold text-ink">{title}</p>
+                {receipt?.status === "success" ? (
+                  <span className="flex items-center gap-2 text-[13px] font-semibold text-signal-green">
+                    <span className="h-2 w-2 rounded-full bg-signal-green" />
+                    Delivered
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2 text-[13px] font-semibold text-signal-red">
+                    <span className="h-2 w-2 rounded-full bg-signal-red" />
+                    Failed
+                  </span>
+                )}
               </div>
 
               <p className="mt-4 text-[40px] font-semibold leading-none text-ink">
-                {transfer ? formatUnits(transfer.value, USDC_DECIMALS) : "..."}
+                {transfer
+                  ? `${sign}${formatUnits(transfer.value, USDC_DECIMALS)}`
+                  : "..."}
                 <span className="ml-2 text-[18px] font-medium text-muted">
                   USDC
                 </span>
               </p>
 
-              <dl className="mt-6 space-y-3 text-[13px]">
-                <div className="flex justify-between">
-                  <dt className="text-muted">From</dt>
-                  <dd className="font-mono text-ink">
+              <dl className="mt-6 divide-y divide-hairline border-t border-hairline text-[13px]">
+                <Row label="Time">
+                  {block
+                    ? new Date(Number(block.timestamp) * 1000).toLocaleString()
+                    : "-"}
+                </Row>
+                <Row label="Network">{chain?.name ?? "Base Sepolia"}</Row>
+                <Row label="From" copy={transfer?.from}>
+                  <span className="font-mono">
                     {transfer ? shortAddress(transfer.from) : "-"}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted">To</dt>
-                  <dd className="font-mono text-ink">
+                  </span>
+                </Row>
+                <Row label="To" copy={transfer?.to}>
+                  <span className="font-mono">
                     {transfer ? shortAddress(transfer.to) : "-"}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted">Block</dt>
-                  <dd className="text-ink">
-                    {receipt ? receipt.blockNumber.toString() : "-"}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted">Time</dt>
-                  <dd className="text-ink">
-                    {block
-                      ? new Date(Number(block.timestamp) * 1000).toLocaleString()
-                      : "-"}
-                  </dd>
-                </div>
+                  </span>
+                </Row>
+                <Row label="Network fee">
+                  {networkFee !== null ? `${formatEther(networkFee)} ETH` : "-"}
+                </Row>
+                <Row label="Nonce">{tx ? String(tx.nonce) : "-"}</Row>
+                <Row label="Block">
+                  {receipt ? receipt.blockNumber.toString() : "-"}
+                </Row>
+                <Row label="Tx hash" copy={hash}>
+                  <span className="font-mono">{shortAddress(hash)}</span>
+                </Row>
               </dl>
 
-              <a
-                href={EXPLORER_TX_URL(hash)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 inline-block text-[13px] font-semibold text-kicker hover:underline"
-              >
-                View on block explorer
-              </a>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 print:hidden">
+                <a
+                  href={EXPLORER_TX_URL(hash)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-kicker hover:underline"
+                >
+                  View on block explorer
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-kicker hover:underline"
+                >
+                  <Printer size={14} aria-hidden="true" />
+                  Print or save as PDF
+                </button>
+              </div>
+              <p className="mt-4 hidden text-[11px] text-muted print:block">
+                Full transaction hash: <span className="font-mono">{hash}</span>
+                <br />
+                Verify it on {EXPLORER_TX_URL(hash)}
+              </p>
             </>
           )}
         </div>
 
         <form
           onSubmit={saveNote}
-          className="mt-5 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]"
+          className="mt-5 rounded-[20px] border border-card-border bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)] print:hidden"
         >
           <p className="text-[15px] font-semibold text-ink">
             What was this for?
           </p>
           <p className="mt-1 text-xs text-muted">
-            Optional, and up to the recipient to share. Saved on this device
-            only for this demo, not yet a persisted disclosure system.
+            Optional. For this demo the note is saved only in this browser on
+            this device, so nobody else can see it yet, the sender included.
+            You can clear it any time in Settings.
           </p>
           <input
             value={purpose}
@@ -208,7 +272,7 @@ function ReceiptContent() {
           </button>
         </form>
 
-        <Link href={homeHref} className="mt-6 flex">
+        <Link href={homeHref} className="mt-6 flex print:hidden">
           <Pill as="span" variant="dark" className="w-full">
             {homeLabel}
           </Pill>

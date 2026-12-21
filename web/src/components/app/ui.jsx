@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 export function Card({ children, className = "" }) {
   return (
     <div
@@ -39,5 +41,24 @@ export function StatCard({ label, value, unit, note, soon = false }) {
       </p>
       {note ? <p className="mt-2 text-[11px] text-muted">{note}</p> : null}
     </div>
+  );
+}
+
+/* Small Copy control used next to addresses and hashes. */
+export function CopyButton({ value, label = "Copy" }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(value);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="text-[12px] font-semibold text-kicker hover:underline print:hidden"
+      aria-label={`Copy ${value}`}
+    >
+      {copied ? "Copied" : label}
+    </button>
   );
 }

@@ -15,10 +15,25 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Hulli turns stablecoin into spendable, bank-freeze-safe local currency for students, with proof of delivery for whoever sent it.";
+
 export const metadata = {
+  metadataBase: new URL("https://hulli-phi.vercel.app"),
   title: "Hulli",
-  description:
-    "Hulli turns stablecoin into spendable, bank-freeze-safe local currency for students, with proof of delivery for whoever sent it.",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Hulli",
+    description: DESCRIPTION,
+    url: "https://hulli-phi.vercel.app",
+    siteName: "Hulli",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hulli",
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }) {

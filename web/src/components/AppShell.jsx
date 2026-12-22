@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { usePrivy } from "@privy-io/react-auth";
 import { useAccount } from "wagmi";
 import {
@@ -118,6 +118,65 @@ function Greeting({ name }) {
       {part}
       {name ? `, ${name}` : ""}
     </>
+  );
+}
+
+/* Transactions is the only page with real searchable data (Recipients isn't
+   built), so this is a quick-nav into it rather than a global index: typing
+   anywhere and hitting Enter jumps to /history filtered, and while already
+   on /history it filters live. The query lives in the URL, not local state,
+   so a search is linkable and survives a refresh. useSearchParams needs its
+   own Suspense boundary or every page this shell renders on loses static
+   prerendering, same reason Greeting above gets one. */
+function SearchBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const onHistory = pathname === "/history";
+  // On /history the URL is the only source of truth, so the field always
+  // reflects it exactly. Off /history there's nothing to filter yet, so a
+  // draft lives in local state until Enter sends it there.
+  const [draft, setDraft] = useState("");
+  const value = onHistory ? searchParams.get("q") ?? "" : draft;
+
+  function handleChange(e) {
+    const next = e.target.value;
+    if (onHistory) {
+      const params = new URLSearchParams(searchParams.toString());
+      if (next) params.set("q", next);
+      else params.delete("q");
+      const qs = params.toString();
+      router.replace(`/history${qs ? `?${qs}` : ""}`, { scroll: false });
+    } else {
+      setDraft(next);
+    }
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    router.push(`/history?q=${encodeURIComponent(trimmed)}`);
+    setDraft("");
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="relative mx-auto hidden w-full max-w-md md:block"
+    >
+      <Search
+        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+        strokeWidth={1.75}
+      />
+      <input
+        value={value}
+        onChange={handleChange}
+        placeholder="Search payouts or senders"
+        aria-label="Search transactions"
+        className="w-full rounded-full border border-card-border bg-chrome py-2 pl-10 pr-4 text-[13px] text-ink outline-none placeholder:text-muted/80 focus:border-primary"
+      />
+    </form>
   );
 }
 
@@ -371,18 +430,23 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
               <Greeting name={email ? email.split("@")[0] : null} />
             </Suspense>
           </p>
-          <div className="relative mx-auto hidden w-full max-w-md md:block">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              strokeWidth={1.75}
-            />
-            <input
-              disabled
-              title="Coming soon"
-              placeholder="Search payouts or senders"
-              className="w-full cursor-not-allowed rounded-full border border-card-border bg-chrome py-2 pl-10 pr-4 text-[13px] text-ink placeholder:text-muted/80"
-            />
-          </div>
+          <Suspense
+            fallback={
+              <div className="relative mx-auto hidden w-full max-w-md md:block">
+                <Search
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  strokeWidth={1.75}
+                />
+                <input
+                  disabled
+                  placeholder="Search payouts or senders"
+                  className="w-full cursor-not-allowed rounded-full border border-card-border bg-chrome py-2 pl-10 pr-4 text-[13px] text-ink placeholder:text-muted/80"
+                />
+              </div>
+            }
+          >
+            <SearchBar />
+          </Suspense>
           <div className="ml-auto shrink-0">
             <AccountMenu email={email} address={address} logout={logout} />
           </div>

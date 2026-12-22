@@ -329,7 +329,7 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
   const setMenuOpen = (open) => setMenuOpenedOn(open ? pathname : null);
 
   return (
-    <div className="flex flex-1 bg-app-surface">
+    <div className="flex h-dvh overflow-hidden bg-app-surface">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-hairline bg-white lg:flex">
         <div className="px-6 py-6">
           <Link href="/">
@@ -351,8 +351,8 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
         logout={logout}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-hairline bg-white px-4 py-3.5 sm:gap-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex shrink-0 items-center gap-3 border-b border-hairline bg-white px-4 py-3.5 sm:gap-4 sm:px-6">
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
@@ -388,7 +388,7 @@ export default function AppShell({ children, demoEmail, demoAddress }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

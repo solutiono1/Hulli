@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
@@ -36,7 +37,20 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+// The CSP nonce below is read fresh per request (middleware.js), which is
+// the whole point of a nonce, so this layout can't produce a static shell.
+// Setting this on the root layout opts the whole app out of that
+// requirement in one place rather than page by page. See
+// node_modules/next/dist/docs/app/api-reference/file-conventions/route-segment-config/instant.md.
+export const instant = false;
+
+export default async function RootLayout({ children }) {
+  // Reading this is what makes Next.js apply the same nonce the CSP header
+  // carries (set in middleware.js) to its own hydration scripts; nothing
+  // else needs to reference the value directly. See middleware.js for why
+  // this is a per-request nonce rather than a static next.config.mjs header.
+  await headers();
+
   return (
     <html
       lang="en"
